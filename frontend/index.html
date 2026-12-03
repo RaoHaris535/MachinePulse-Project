@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="MachinePulse predictive-maintenance inference dashboard">
+    <title>MachinePulse · Predictive Maintenance</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <header class="shell header">
+      <a class="brand" href="/" aria-label="MachinePulse home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>Machine<span>Pulse</span></span>
+      </a>
+      <div class="connection"><span id="connectionDot"></span><strong id="connectionText">Checking API</strong></div>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Industrial intelligence · Phase 2</p>
+          <h1>Know the warning signs<br><em>before the line stops.</em></h1>
+          <p class="lede">A production LSTM Autoencoder scores one-hour MetroPT-3 sensor windows, tracks drift, and exposes every decision through a monitored API.</p>
+        </div>
+        <div class="pulse-card" aria-label="Live system pulse">
+          <div class="pulse-orbit"><span></span><span></span><span></span><b></b></div>
+          <p>Live model signal</p>
+        </div>
+      </section>
+
+      <section class="status-grid" aria-label="Service status">
+        <article class="metric"><span>Service</span><strong id="serviceStatus">—</strong><small id="uptime">Waiting for health check</small></article>
+        <article class="metric"><span>Model</span><strong id="modelVersion">—</strong><small>Registered LSTM Autoencoder</small></article>
+        <article class="metric"><span>Drift status</span><strong id="driftStatus">—</strong><small id="driftRows">Rolling PSI monitor</small></article>
+        <article class="metric"><span>Decision threshold</span><strong id="threshold">—</strong><small>Selected on validation F1</small></article>
+      </section>
+
+      <section class="workspace">
+        <article class="panel control-panel">
+          <div class="panel-heading"><div><p class="eyebrow">Inference control</p><h2>Test a sensor window</h2></div><span class="tag">12 × 15</span></div>
+          <p class="muted">The sample is an already-scaled one-hour window with 12 five-minute observations and 15 sensor features.</p>
+          <label for="apiUrl">Render API endpoint</label>
+          <div class="url-row"><input id="apiUrl" type="url" autocomplete="url"><button id="saveUrl" class="secondary">Save</button></div>
+          <div class="actions">
+            <button id="predictButton" class="primary"><span>Run live prediction</span><b aria-hidden="true">→</b></button>
+            <a id="docsLink" class="text-link" target="_blank" rel="noreferrer">Open API docs ↗</a>
+          </div>
+          <div id="errorBox" class="error-box" hidden></div>
+        </article>
+
+        <article class="panel result-panel" id="resultPanel">
+          <div class="panel-heading"><div><p class="eyebrow">Latest model output</p><h2>Prediction result</h2></div><span class="tag muted-tag" id="latency">No request yet</span></div>
+          <div class="result-empty" id="resultEmpty">
+            <div class="empty-wave"><i></i><i></i><i></i><i></i><i></i></div>
+            <p>Run the live sample to see its reconstruction score.</p>
+          </div>
+          <div class="result-content" id="resultContent" hidden>
+            <div class="decision"><span id="decisionIcon">!</span><div><small>Model decision</small><strong id="decisionLabel">—</strong></div></div>
+            <div class="score-row"><div><small>Reconstruction error</small><strong id="score">—</strong></div><div><small>Threshold</small><strong id="resultThreshold">—</strong></div></div>
+            <div class="score-track"><span id="scoreBar"></span><i id="thresholdMarker"></i></div>
+            <p class="request-id" id="requestId"></p>
+          </div>
+        </article>
+      </section>
+
+      <section class="pipeline-strip">
+        <div><span>01</span><strong>DVC</strong><small>Versioned data & artifacts</small></div><b>→</b>
+        <div><span>02</span><strong>MLflow</strong><small>Registered model v1</small></div><b>→</b>
+        <div><span>03</span><strong>Render</strong><small>Containerized inference</small></div><b>→</b>
+        <div><span>04</span><strong>Prometheus</strong><small>Latency, errors & drift</small></div>
+      </section>
+    </main>
+
+    <footer class="shell"><span>MachinePulse · MetroPT-3 predictive maintenance</span><a href="https://github.com/RaoHaris535/MachinePulse-Project" target="_blank" rel="noreferrer">View source on GitHub ↗</a></footer>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

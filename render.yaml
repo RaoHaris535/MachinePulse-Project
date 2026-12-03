@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: machinepulse-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: "*"
+      - key: MODEL_VERSION
+        value: "1"
+      - key: WEB_CONCURRENCY
+        value: "1"
+      - key: RETRAIN_API_KEY
+        generateValue: true
+      - key: RETRAIN_WEBHOOK_URL
+        value: https://api.github.com/repos/RaoHaris535/MachinePulse-Project/dispatches
+      - key: RETRAIN_WEBHOOK_TOKEN
+        sync: false
