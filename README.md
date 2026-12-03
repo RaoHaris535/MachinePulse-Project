@@ -15,6 +15,9 @@ intervals published with the otherwise unlabeled dataset.
 - **GitHub:** https://github.com/RaoHaris535/MachinePulse-Project
 - **DagsHub repository:** https://dagshub.com/RaoHaris535/MachinePulse-Project
 - **Remote MLflow:** https://dagshub.com/RaoHaris535/MachinePulse-Project.mlflow
+- **Live API:** https://machinepulse-api.onrender.com
+- **Interactive API docs:** https://machinepulse-api.onrender.com/docs
+- **Live dashboard:** https://machinepulse-project.vercel.app
 
 ## Phase 1 scope
 
@@ -44,6 +47,8 @@ Autoencoder is registered in MLflow Staging, all model/data artifacts remain in
 DVC, the production container restores only the locked model and scaler, and
 CI/CD publishes a versioned image to GitHub Container Registry. The complete
 local stack has been verified with real inference and monitoring traffic.
+The production Render API is healthy, and the Vercel dashboard has been
+verified with a live model prediction.
 
 ## Prerequisites
 
@@ -70,7 +75,7 @@ store DVC credentials only in the Git-ignored `.dvc/config.local` file:
 
 ```bash
 dagshub login
-dvc remote modify --local origin access_key_id RaoHaris535
+dvc remote modify --local origin access_key_id YOUR_DAGSHUB_TOKEN
 dvc remote modify --local origin secret_access_key YOUR_DAGSHUB_TOKEN
 ```
 
@@ -298,8 +303,9 @@ held-out test set.
 
 - [Production architecture diagram](docs/submission/phase2/architecture.png)
 - [Phase 2 evidence and implementation notes](docs/submission/phase2/README.md)
-- The final 3-4 page report and submission ZIP are generated after the live
-  Render and Vercel URLs have been verified.
+- [Four-page Phase 2 report](docs/submission/phase2/MachinePulse-Phase2-Report.pdf)
+- Live services: [Render API](https://machinepulse-api.onrender.com) and
+  [Vercel dashboard](https://machinepulse-project.vercel.app)
 
 ## Repository structure
 

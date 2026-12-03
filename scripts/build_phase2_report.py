@@ -358,10 +358,10 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
                 "live predictions.",
                 report_styles["body"],
             ),
-            scaled_image(EVIDENCE / "local-dashboard.png", 6.45 * inch, crop=(190, 0, 1410, 1000)),
+            scaled_image(EVIDENCE / "live-dashboard.png", 6.45 * inch),
             Paragraph(
-                "Operations UI connected to the healthy API and displaying model v1, active "
-                "drift, the validation threshold, and the live-prediction control.",
+                "Public Vercel UI connected to the healthy Render API and displaying model v1, "
+                "a completed anomaly prediction, reconstruction score, threshold, and drift state.",
                 report_styles["caption"],
             ),
             Paragraph("Whole-project summary", report_styles["h2"]),

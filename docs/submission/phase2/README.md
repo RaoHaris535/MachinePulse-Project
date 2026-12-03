@@ -6,9 +6,9 @@
 - DagsHub: https://dagshub.com/RaoHaris535/MachinePulse-Project
 - MLflow: https://dagshub.com/RaoHaris535/MachinePulse-Project.mlflow
 - Passing CI/CD run: https://github.com/RaoHaris535/MachinePulse-Project/actions/runs/47028739741
-
-The live Render API and Vercel dashboard links are added here after account
-authorization and deployment verification.
+- Live Render API: https://machinepulse-api.onrender.com
+- Interactive API docs: https://machinepulse-api.onrender.com/docs
+- Live Vercel dashboard: https://machinepulse-project.vercel.app
 
 ## Architecture
 
@@ -23,6 +23,8 @@ authorization and deployment verification.
 | [Grafana monitoring](evidence/grafana-monitoring.png) | Readiness, request rate, p95 latency, decisions, PSI, and drifted features |
 | [Local operations UI](evidence/local-dashboard.png) | Dashboard reads live health, model version, drift, and threshold |
 | [FastAPI documentation](evidence/api-docs.png) | Deployed API contract includes health, model, prediction, and retraining |
+| [Live Vercel dashboard](evidence/live-dashboard.png) | Public UI connected to Render and displaying a completed model prediction |
+| [Live Render API docs](evidence/live-api-docs.png) | Public Swagger contract for the deployed production API |
 
 ## Implementation summary
 
@@ -40,3 +42,9 @@ counts, and drift state.
 GitHub Actions runs linting and 29 pytest tests, checks the frontend, publishes
 the container to GHCR, and supports Render/Vercel deployment hooks. A second
 workflow provides manual, scheduled, and API-dispatched DVC/MLflow retraining.
+
+The Render deployment restored the locked model and scaler directly from the
+DagsHub DVC remote. Its public `/health`, `/model`, and `/predict` routes were
+verified after deployment. The Vercel dashboard then completed a real request
+against that Render service and displayed model v1, the reconstruction score,
+threshold, drift state, and anomaly decision.
