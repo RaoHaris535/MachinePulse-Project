@@ -10,8 +10,9 @@ from typing import Any
 import joblib
 import numpy as np
 import torch
+from torch.utils.data import DataLoader, TensorDataset
 
-from machinepulse.models.lstm_autoencoder import LSTMAutoencoder, reconstruction_scores
+from machinepulse.models.architecture import LSTMAutoencoder
 
 
 @dataclass(frozen=True)
@@ -107,7 +108,15 @@ class InferenceEngine:
     def predict(self, values: np.ndarray, *, already_scaled: bool = False) -> PredictionBatch:
         """Return anomaly scores and thresholded decisions for a batch."""
         scaled = self.scale(values, already_scaled=already_scaled)
-        scores = reconstruction_scores(self.model, scaled, batch_size=self.batch_size)
+        dataset = TensorDataset(torch.from_numpy(scaled))
+        loader = DataLoader(dataset, batch_size=self.batch_size, shuffle=False, num_workers=0)
+        score_batches: list[np.ndarray] = []
+        with torch.inference_mode():
+            for (batch,) in loader:
+                reconstruction = self.model(batch)
+                errors = torch.mean((reconstruction - batch) ** 2, dim=(1, 2))
+                score_batches.append(errors.numpy())
+        scores = np.concatenate(score_batches).astype(np.float64)
         return PredictionBatch(
             scores=scores,
             anomalies=scores >= self.threshold,

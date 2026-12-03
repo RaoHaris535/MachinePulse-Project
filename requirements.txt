@@ -1,0 +1,11 @@
+anyio==4.7.0
+boto3==1.43.117
+fastapi==0.115.14
+joblib==1.6.0
+numpy==2.4.6
+prometheus-client==0.26.0
+PyYAML==6.0.3
+requests==2.34.2
+scikit-learn==1.9.1
+torch==2.15.0+cpu
+uvicorn[standard]==0.34.3

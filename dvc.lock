@@ -159,8 +159,8 @@ stages:
       md5: 302fea71d6a8cbdb55aa419cfc0d133d
       size: 1491
   lstm_autoencoder:
-    cmd: python -m machinepulse.models.lstm_autoencoder --config configs/models.yaml
-      --tracking-config configs/tracking.yaml
+    cmd: python -m machinepulse.models.lstm_autoencoder --config
+      configs/models.yaml --tracking-config configs/tracking.yaml
     deps:
     - path: configs/models.yaml
       hash: md5
@@ -179,14 +179,18 @@ stages:
       hash: md5
       md5: b4aa8a690467be3ecfe2ecc506d5e77e
       size: 545
+    - path: src/machinepulse/models/architecture.py
+      hash: md5
+      md5: 4d88aa4a5dfb88efafd4825defa8af88
+      size: 1599
     - path: src/machinepulse/models/evaluation.py
       hash: md5
       md5: 404dcb2f2c38a1e4931d4b2eaae4082c
       size: 2559
     - path: src/machinepulse/models/lstm_autoencoder.py
       hash: md5
-      md5: a7d2da72dfcf628c29da3f1332710b50
-      size: 19037
+      md5: 22f3f85f0ca0e8505acd26d951dabd86
+      size: 17650
     - path: src/machinepulse/tracking.py
       hash: md5
       md5: ee7f3ad0cf96a5840c085829fe4b2a96

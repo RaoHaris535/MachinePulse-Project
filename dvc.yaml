@@ -63,6 +63,7 @@ stages:
     - configs/tracking.yaml
     - data/processed/sequences
     - src/machinepulse/config.py
+    - src/machinepulse/models/architecture.py
     - src/machinepulse/models/evaluation.py
     - src/machinepulse/models/lstm_autoencoder.py
     - src/machinepulse/tracking.py
