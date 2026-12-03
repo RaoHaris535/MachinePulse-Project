@@ -4,13 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "machinepulse"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reproducible predictive maintenance on the MetroPT-3 time-series dataset"
 readme = "README.md"
 requires-python = ">=3.11,<3.13"
 dependencies = [
+    "anyio>=4.4,<4.8",
     "dagshub>=0.6,<1",
     "dvc[s3]>=3.60,<4",
+    "fastapi>=0.115,<0.116",
     "joblib>=1.4,<2",
     "matplotlib>=3.9,<4",
     "mlflow>=3.6,<4",
@@ -18,13 +20,16 @@ dependencies = [
     "pandas>=2.2,<3",
     "pyarrow>=18,<27",
     "pyyaml>=6,<7",
+    "prometheus-client>=0.21,<1",
     "requests>=2.32,<3",
     "scikit-learn>=1.5,<2",
     "torch>=2.5,<3",
+    "uvicorn[standard]>=0.34,<0.35",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.27,<0.28",
     "pytest>=8.3,<10",
     "ruff>=0.9,<1",
 ]
