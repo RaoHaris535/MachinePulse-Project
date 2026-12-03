@@ -8,7 +8,7 @@ from pathlib import Path
 
 from PIL import Image as PILImage
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
@@ -19,88 +19,83 @@ from reportlab.platypus import (
     Paragraph,
     SimpleDocTemplate,
     Spacer,
-    Table,
-    TableStyle,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 PHASE2 = ROOT / "docs" / "submission" / "phase2"
 EVIDENCE = PHASE2 / "evidence"
-NAVY = colors.HexColor("#07100E")
-FOREST = colors.HexColor("#10241F")
-SLATE = colors.HexColor("#334155")
-MUTED = colors.HexColor("#64748B")
-LIGHT = colors.HexColor("#DCE7E2")
-PALE = colors.HexColor("#F2F7F4")
-GREEN = colors.HexColor("#5DBA68")
-MINT = colors.HexColor("#159B70")
-AMBER = colors.HexColor("#C77A16")
+BLACK = colors.black
+GROUP_ROLL_NUMBERS = "23L-0807, 23L-0989, 23L-0695"
 
 
 def styles() -> dict[str, ParagraphStyle]:
-    """Return the compact report typography system."""
+    """Return a plain black-and-white student report typography system."""
     sample = getSampleStyleSheet()
     return {
         "title": ParagraphStyle(
             "Title",
             parent=sample["Title"],
-            fontName="Helvetica-Bold",
-            fontSize=27,
-            leading=31,
-            textColor=NAVY,
-            alignment=TA_LEFT,
-            spaceAfter=7,
+            fontName="Times-Bold",
+            fontSize=22,
+            leading=26,
+            textColor=BLACK,
+            alignment=TA_CENTER,
+            spaceAfter=8,
         ),
         "subtitle": ParagraphStyle(
             "Subtitle",
             parent=sample["Normal"],
-            fontSize=11.5,
-            leading=16,
-            textColor=SLATE,
-            spaceAfter=12,
+            fontName="Times-Roman",
+            fontSize=11,
+            leading=15,
+            textColor=BLACK,
+            alignment=TA_CENTER,
+            spaceAfter=8,
         ),
         "h1": ParagraphStyle(
             "H1",
             parent=sample["Heading1"],
-            fontName="Helvetica-Bold",
-            fontSize=18,
-            leading=22,
-            textColor=NAVY,
+            fontName="Times-Bold",
+            fontSize=16,
+            leading=20,
+            textColor=BLACK,
             spaceAfter=8,
         ),
         "h2": ParagraphStyle(
             "H2",
             parent=sample["Heading2"],
-            fontName="Helvetica-Bold",
-            fontSize=11.5,
-            leading=14,
-            textColor=MINT,
+            fontName="Times-Bold",
+            fontSize=12,
+            leading=15,
+            textColor=BLACK,
             spaceBefore=6,
             spaceAfter=4,
         ),
         "body": ParagraphStyle(
             "Body",
             parent=sample["BodyText"],
-            fontSize=8.9,
-            leading=12.8,
-            textColor=SLATE,
+            fontName="Times-Roman",
+            fontSize=9.5,
+            leading=13.2,
+            textColor=BLACK,
             spaceAfter=5,
         ),
         "small": ParagraphStyle(
             "Small",
             parent=sample["BodyText"],
-            fontSize=7.8,
-            leading=10.4,
-            textColor=MUTED,
+            fontName="Times-Roman",
+            fontSize=8.5,
+            leading=11,
+            textColor=BLACK,
             spaceAfter=3,
         ),
         "caption": ParagraphStyle(
             "Caption",
             parent=sample["BodyText"],
-            fontName="Helvetica-Oblique",
-            fontSize=7.3,
-            leading=9.5,
-            textColor=MUTED,
+            fontName="Times-Italic",
+            fontSize=8,
+            leading=10,
+            textColor=BLACK,
             alignment=TA_CENTER,
             spaceBefore=3,
             spaceAfter=5,
@@ -108,31 +103,24 @@ def styles() -> dict[str, ParagraphStyle]:
         "link": ParagraphStyle(
             "Link",
             parent=sample["BodyText"],
-            fontSize=8,
-            leading=10.7,
-            textColor=MINT,
+            fontName="Times-Roman",
+            fontSize=8.5,
+            leading=11,
+            textColor=BLACK,
             spaceAfter=3,
         ),
         "code": ParagraphStyle(
             "Code",
             parent=sample["Code"],
             fontName="Courier",
-            fontSize=7.3,
-            leading=9.8,
-            textColor=colors.white,
-            backColor=NAVY,
-            borderPadding=7,
+            fontSize=8,
+            leading=10.5,
+            textColor=BLACK,
+            borderColor=BLACK,
+            borderWidth=0.5,
+            borderPadding=6,
             spaceBefore=3,
             spaceAfter=6,
-        ),
-        "metric": ParagraphStyle(
-            "Metric",
-            parent=sample["BodyText"],
-            fontName="Helvetica-Bold",
-            fontSize=10,
-            leading=13,
-            textColor=NAVY,
-            alignment=TA_CENTER,
         ),
     }
 
@@ -151,44 +139,16 @@ def scaled_image(path: Path, width: float, crop=None) -> Image:  # noqa: ANN001
 
 
 def header_footer(canvas, document) -> None:  # noqa: ANN001
-    """Draw stable report chrome and page numbers."""
+    """Draw a simple black footer and page number."""
     canvas.saveState()
-    page_width, page_height = letter
-    canvas.setFillColor(NAVY)
-    canvas.rect(0, page_height - 0.28 * inch, page_width, 0.28 * inch, fill=1, stroke=0)
-    canvas.setFillColor(colors.white)
-    canvas.setFont("Helvetica-Bold", 7.4)
-    canvas.drawString(0.56 * inch, page_height - 0.19 * inch, "MACHINEPULSE / PHASE 2")
-    canvas.setStrokeColor(LIGHT)
-    canvas.line(0.56 * inch, 0.46 * inch, page_width - 0.56 * inch, 0.46 * inch)
-    canvas.setFillColor(MUTED)
-    canvas.setFont("Helvetica", 7.3)
-    canvas.drawString(0.56 * inch, 0.27 * inch, "Production ML service and MLOps delivery")
+    page_width, _ = letter
+    canvas.setFillColor(BLACK)
+    canvas.setStrokeColor(BLACK)
+    canvas.line(0.56 * inch, 0.44 * inch, page_width - 0.56 * inch, 0.44 * inch)
+    canvas.setFont("Times-Roman", 8)
+    canvas.drawString(0.56 * inch, 0.27 * inch, GROUP_ROLL_NUMBERS)
     canvas.drawRightString(page_width - 0.56 * inch, 0.27 * inch, f"Page {document.page}")
     canvas.restoreState()
-
-
-def metric_cards(report_styles: dict[str, ParagraphStyle]) -> Table:
-    """Summarize completion evidence in compact cards."""
-    cards = [
-        Paragraph("29<br/><font size='7'>pytest tests</font>", report_styles["metric"]),
-        Paragraph("4<br/><font size='7'>Compose services</font>", report_styles["metric"]),
-        Paragraph("100%<br/><font size='7'>CI jobs passed</font>", report_styles["metric"]),
-        Paragraph("15<br/><font size='7'>monitored features</font>", report_styles["metric"]),
-    ]
-    table = Table([cards], colWidths=[1.58 * inch] * 4)
-    table.setStyle(
-        TableStyle(
-            [
-                ("BACKGROUND", (0, 0), (-1, -1), PALE),
-                ("BOX", (0, 0), (-1, -1), 0.6, LIGHT),
-                ("INNERGRID", (0, 0), (-1, -1), 0.6, colors.white),
-                ("TOPPADDING", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ]
-        )
-    )
-    return table
 
 
 def build_report(output: Path, api_url: str, ui_url: str) -> None:
@@ -203,30 +163,31 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
         topMargin=0.52 * inch,
         bottomMargin=0.61 * inch,
         title="MachinePulse Phase 2 Implementation Report",
-        author="Rao Haris",
+        author=GROUP_ROLL_NUMBERS,
         subject="MLOps Phase 2 submission",
     )
     story = []
 
     story.extend(
         [
-            Spacer(1, 0.1 * inch),
-            Paragraph("MachinePulse", report_styles["title"]),
+            Spacer(1, 0.18 * inch),
+            Paragraph("MachinePulse Phase 2 Report", report_styles["title"]),
             Paragraph(
-                "Phase 2 implementation report - containerized, monitored, and automated "
-                "predictive-maintenance inference",
+                "MLOps Project: Predictive maintenance using the MetroPT-3 dataset",
                 report_styles["subtitle"],
             ),
-            HRFlowable(width="100%", thickness=2, color=MINT, spaceAfter=10),
-            Paragraph("Production outcome", report_styles["h1"]),
+            Paragraph(f"<b>Group members:</b> {GROUP_ROLL_NUMBERS}", report_styles["subtitle"]),
+            HRFlowable(width="100%", thickness=0.7, color=BLACK, spaceAfter=10),
+            Paragraph("1. Project overview", report_styles["h1"]),
             Paragraph(
-                "Phase 2 wraps the registered Phase 1 LSTM Autoencoder in a validated FastAPI "
-                "service, packages it as a non-root Docker image, automates test and image "
-                "delivery with GitHub Actions, exposes Prometheus/Grafana monitoring, and adds "
-                "manual, scheduled, and drift-triggered retraining hooks.",
+                "MachinePulse is a predictive-maintenance project based on the MetroPT-3 air "
+                "compressor sensor dataset. In Phase 1 we created a reproducible DVC pipeline, "
+                "trained a logistic-regression baseline and an LSTM Autoencoder, and tracked "
+                "the experiments in MLflow. In Phase 2 we served the registered model through "
+                "FastAPI, containerized the complete stack, added CI/CD and monitoring, and "
+                "deployed the API and dashboard to the cloud.",
                 report_styles["body"],
             ),
-            metric_cards(report_styles),
             Paragraph("Project links", report_styles["h2"]),
             Paragraph(
                 "<b>GitHub:</b> <link href='https://github.com/RaoHaris535/"
@@ -246,12 +207,12 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
                 f"<b>Live dashboard:</b> <link href='{ui_url}'>{ui_url}</link>",
                 report_styles["link"],
             ),
-            Paragraph("Architecture", report_styles["h2"]),
+            Paragraph("System architecture", report_styles["h2"]),
             scaled_image(PHASE2 / "architecture.png", 6.45 * inch),
             Paragraph(
-                "GitHub delivers code and images; Render restores DVC artifacts and serves "
-                "inference; Vercel provides the UI; Prometheus, Grafana, logs, and PSI close "
-                "the operational feedback loop.",
+                "The main flow is GitHub to Render for the API and GitHub to Vercel for the "
+                "dashboard. DagsHub stores DVC artifacts and MLflow runs. Prometheus, Grafana, "
+                "structured logs, and PSI values are used for monitoring.",
                 report_styles["caption"],
             ),
             PageBreak(),
@@ -261,8 +222,8 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
     story.extend(
         [
             Spacer(1, 0.1 * inch),
-            Paragraph("API, containerization, and delivery", report_styles["h1"]),
-            Paragraph("Inference server", report_styles["h2"]),
+            Paragraph("2. API, containers, and CI/CD", report_styles["h1"]),
+            Paragraph("FastAPI inference server", report_styles["h2"]),
             Paragraph(
                 "The `/predict` endpoint accepts up to 128 one-hour windows, each shaped 12 x "
                 "15 in the versioned feature order. Raw inputs reuse the fitted Phase 1 scaler; "
@@ -282,10 +243,10 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
             ),
             Paragraph("Continuous integration and delivery", report_styles["h2"]),
             Paragraph(
-                "Every main-branch push runs Ruff, JavaScript syntax checking, and the full 29-"
-                "test suite. A clean Buildx build then publishes `latest` and commit-SHA tags to "
-                "GHCR. The deployment job supports Render and Vercel hooks; both providers can "
-                "also redeploy automatically from their connected configuration.",
+                "Every push to the main branch runs Ruff, checks the frontend JavaScript, and "
+                "runs all 29 tests. GitHub Actions also builds the Docker image and publishes "
+                "the latest and commit-SHA tags to GitHub Container Registry. The final job "
+                "confirms the cloud deployment configuration.",
                 report_styles["body"],
             ),
             scaled_image(EVIDENCE / "github-actions.png", 6.45 * inch, crop=(0, 145, 1600, 820)),
@@ -305,7 +266,7 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
     story.extend(
         [
             Spacer(1, 0.1 * inch),
-            Paragraph("Service health, drift, and retraining", report_styles["h1"]),
+            Paragraph("3. Monitoring, drift, and retraining", report_styles["h1"]),
             Paragraph("Monitoring implementation", report_styles["h2"]),
             Paragraph(
                 "Prometheus records endpoint/status request totals, latency histograms, model "
@@ -348,7 +309,7 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
     story.extend(
         [
             Spacer(1, 0.1 * inch),
-            Paragraph("Cloud deployment and project summary", report_styles["h1"]),
+            Paragraph("4. Cloud deployment and conclusion", report_styles["h1"]),
             Paragraph("Render API and Vercel dashboard", report_styles["h2"]),
             Paragraph(
                 "Render builds the versioned Dockerfile, injects DagsHub credentials only at "

@@ -9,6 +9,7 @@
 - Live Render API: https://machinepulse-api.onrender.com
 - Interactive API docs: https://machinepulse-api.onrender.com/docs
 - Live Vercel dashboard: https://machinepulse-project.vercel.app
+- Demonstration steps: [DEMO_GUIDE.md](DEMO_GUIDE.md)
 
 ## Architecture
 

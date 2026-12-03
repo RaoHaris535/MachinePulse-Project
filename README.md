@@ -304,6 +304,7 @@ held-out test set.
 - [Production architecture diagram](docs/submission/phase2/architecture.png)
 - [Phase 2 evidence and implementation notes](docs/submission/phase2/README.md)
 - [Four-page Phase 2 report](docs/submission/phase2/MachinePulse-Phase2-Report.pdf)
+- [Short presentation and demonstration guide](docs/submission/phase2/DEMO_GUIDE.md)
 - Live services: [Render API](https://machinepulse-api.onrender.com) and
   [Vercel dashboard](https://machinepulse-project.vercel.app)
 
