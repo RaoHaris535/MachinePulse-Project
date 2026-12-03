@@ -1,0 +1,70 @@
+name: Retrain registered model
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: Reason for retraining
+        required: false
+        default: manual
+  repository_dispatch:
+    types:
+      - machinepulse-retrain
+  schedule:
+    - cron: "30 2 1 * *"
+
+concurrency:
+  group: machinepulse-retraining
+  cancel-in-progress: false
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      DAGSHUB_REPO_OWNER: RaoHaris535
+      DAGSHUB_REPO_NAME: MachinePulse-Project
+      MLFLOW_TRACKING_URI: https://dagshub.com/RaoHaris535/MachinePulse-Project.mlflow
+      DAGSHUB_USER_TOKEN: ${{ secrets.DAGSHUB_USER_TOKEN }}
+      RETRAIN_REASON: ${{ inputs.reason || github.event.client_payload.reason || 'scheduled' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.11"
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --frozen --group dev
+
+      - name: Configure DagsHub DVC credentials
+        run: |
+          uv run dvc remote modify --local origin access_key_id "$DAGSHUB_REPO_OWNER"
+          uv run dvc remote modify --local origin secret_access_key "$DAGSHUB_USER_TOKEN"
+
+      - name: Restore versioned training data
+        run: uv run dvc pull
+
+      - name: Reproduce and register the main model
+        run: uv run dvc repro --force lstm_autoencoder
+
+      - name: Push new DVC artifacts
+        run: uv run dvc push
+
+      - name: Commit a changed lockfile
+        run: |
+          if git diff --quiet -- dvc.lock; then
+            echo "Retraining reproduced the current version without lockfile changes."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add dvc.lock
+            git commit -m "chore(model): record automated retraining"
+            git push
+          fi
