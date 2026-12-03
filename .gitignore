@@ -50,3 +50,8 @@ reports/metrics/**
 build/
 dist/
 *.egg-info/
+
+# Locally generated submission bundles
+submissions/
+*.zip
+tmp/

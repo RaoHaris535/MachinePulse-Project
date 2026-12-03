@@ -1,10 +1,11 @@
 # MachinePulse
 
-MachinePulse is a reproducible predictive-maintenance project built on the
+MachinePulse is an end-to-end predictive-maintenance system built on the
 [MetroPT-3](https://archive.ics.uci.edu/dataset/791/metropt%2B3%2B) industrial
-sensor dataset. Phase 1 focuses on a local, end-to-end machine learning
-pipeline with DVC data versioning and remote MLflow experiment tracking on
-DagsHub.
+sensor dataset. Phase 1 establishes a reproducible DVC and MLflow training
+pipeline. Phase 2 productionizes the registered model with a monitored FastAPI
+service, Docker Compose stack, automated GitHub Actions delivery, a web
+dashboard, and cloud deployment definitions for Render and Vercel.
 
 The modeling workflow compares a Logistic Regression failure-window
 baseline with a PyTorch LSTM Autoencoder for multivariate time-series anomaly
@@ -25,21 +26,30 @@ intervals published with the otherwise unlabeled dataset.
 - Remote MLflow run tracking and model registration on DagsHub
 - A named DVC pipeline reproducible with `dvc repro`
 
-Docker, APIs, dashboards, cloud deployment, CI/CD, monitoring, and automated
-retraining are intentionally deferred to later phases.
+## Phase 2 scope
+
+- FastAPI inference service with `/predict`, `/health`, `/model`, and `/metrics`
+- Input contracts for 12 x 15 sensor windows and Phase 1 preprocessing reuse
+- Prometheus request, latency, prediction, readiness, and drift metrics
+- Rolling population-stability-index drift detection and structured JSON logs
+- Protected retraining webhook plus manual, scheduled, and drift-triggered workflow
+- Dockerfile and one-command Compose stack for API, UI, Prometheus, and Grafana
+- GitHub Actions linting, tests, GHCR image publication, deployment hooks, and retraining
+- Render Blueprint for the API and Vercel configuration for the dashboard
 
 ## Project status
 
-The repository structure, Python environment, raw-data ingestion, validation,
-failure-window labeling, chronological preprocessing, sequence generation,
-Logistic Regression baseline, and LSTM Autoencoder are implemented. Both model
-runs are tracked remotely with MLflow, and the main model is registered in
-Staging.
+The full Phase 1 pipeline and Phase 2 serving stack are implemented. The LSTM
+Autoencoder is registered in MLflow Staging, all model/data artifacts remain in
+DVC, the production container restores only the locked model and scaler, and
+CI/CD publishes a versioned image to GitHub Container Registry. The complete
+local stack has been verified with real inference and monitoring traffic.
 
 ## Prerequisites
 
 - Git
 - [`uv`](https://docs.astral.sh/uv/)
+- Docker with Docker Compose v2
 - A DagsHub account connected to this GitHub repository
 
 Python 3.11 is used for compatibility across PyTorch, MLflow, and DVC.
@@ -77,6 +87,28 @@ python --version
 python -c "import machinepulse; print(machinepulse.__version__)"
 pytest
 ```
+
+## Production quick start
+
+Start the complete Phase 2 stack after `dvc pull` has restored the model and
+scaler:
+
+```bash
+docker compose up --build
+```
+
+The local services are:
+
+| Component | URL | Purpose |
+|---|---|---|
+| Operations dashboard | http://localhost:8080 | Health and live inference UI |
+| FastAPI docs | http://localhost:8000/docs | Interactive API contract |
+| Prometheus | http://localhost:9090 | Metrics queries and scrape health |
+| Grafana | http://localhost:3000 | Provisioned MLOps dashboard |
+
+Grafana uses `admin` / `machinepulse` for local development and enables
+anonymous Viewer access. Do not reuse that development password in a public
+deployment.
 
 ## Raw-data ingestion and validation
 
@@ -183,6 +215,64 @@ DagsHub remote after a successful run:
 dvc push
 ```
 
+## Inference API
+
+The API loads the exact Phase 1 checkpoint and analog-feature scaler. Raw
+requests are scaled before inference; callers may explicitly send already
+scaled values for controlled testing. Each instance must contain 12 consecutive
+five-minute observations in the 15-feature order returned by `/model`.
+
+Run the service without Docker:
+
+```bash
+uv run uvicorn machinepulse.api.app:app --host 0.0.0.0 --port 8000
+curl http://localhost:8000/health
+curl -H "Content-Type: application/json" \
+  --data @examples/predict_request.json \
+  http://localhost:8000/predict
+```
+
+`/predict` returns the reconstruction score, validation-selected threshold,
+normal/anomaly decision, model identity, request ID, and current drift summary.
+`/health` reports readiness and drift health. `/metrics` exposes Prometheus text
+format for automated scraping.
+
+## Monitoring and retraining
+
+The service records request counts, HTTP status codes, latency histograms,
+prediction decisions, model readiness, maximum feature PSI, and the number of
+drifted features. Drift uses versioned training histograms from
+`configs/reference_profile.json` and a bounded rolling inference sample. PSI at
+or above 0.2 flags a feature.
+
+Grafana provisioning in `monitoring/grafana/` creates the MachinePulse Service
+and Model Health dashboard automatically. Application logs are structured JSON
+and include request IDs, batch sizes, anomaly counts, latency, and drift state.
+
+The retraining workflow in `.github/workflows/retrain.yml` supports:
+
+- manual `workflow_dispatch` runs;
+- monthly scheduled checks;
+- `repository_dispatch` events from the protected `/retrain` API hook.
+
+The workflow restores DVC data, runs `dvc repro --force lstm_autoencoder`, logs
+and registers the new model through MLflow, pushes DVC outputs, and commits a
+changed lockfile.
+
+## CI/CD and cloud deployment
+
+Every push to `main` runs Ruff, all pytest tests, a frontend JavaScript syntax
+check, and a clean Docker build. Successful images are published to
+`ghcr.io/raoharis535/machinepulse-project` with `latest` and commit-SHA tags.
+Render and Vercel deploy from the versioned `render.yaml` and `vercel.json`
+configuration; optional deploy-hook secrets allow GitHub Actions to trigger
+explicit redeployments.
+
+The Render container intentionally excludes datasets and model weights. At
+startup it reads the model/scaler hashes from `dvc.lock`, downloads only those
+verified objects from the DagsHub S3-compatible DVC remote, checks every MD5,
+and then starts Uvicorn as an unprivileged user.
+
 ## Phase 1 results
 
 The held-out test period contains a later failure incident and exhibits strong
@@ -204,16 +294,30 @@ held-out test set.
 - [Four-page implementation report](docs/submission/MachinePulse-Phase1-Report.pdf)
 - [Submission evidence and direct tracking links](docs/submission/README.md)
 
+## Phase 2 submission
+
+- [Production architecture diagram](docs/submission/phase2/architecture.png)
+- [Phase 2 evidence and implementation notes](docs/submission/phase2/README.md)
+- The final 3-4 page report and submission ZIP are generated after the live
+  Render and Vercel URLs have been verified.
+
 ## Repository structure
 
 ```text
 MachinePulse_Project/
+├── .github/workflows/   # CI/CD and automated retraining
 ├── configs/             # Versioned pipeline and model configuration
 ├── data/                # DVC-managed raw and processed data (not in Git)
+├── frontend/            # Static Vercel operations dashboard
+├── monitoring/          # Prometheus and provisioned Grafana configuration
 ├── models/              # Generated model files (not in Git)
 ├── reports/             # Generated metrics and figures
 ├── src/machinepulse/    # Application and ML pipeline source code
 ├── tests/               # Automated tests
+├── Dockerfile           # Non-root production API image
+├── docker-compose.yml   # API, UI, Prometheus, and Grafana stack
+├── render.yaml          # Render cloud Blueprint
+├── vercel.json          # Vercel static deployment configuration
 ├── dvc.yaml             # Named end-to-end pipeline stages
 ├── dvc.lock             # Reproducible dependency and output hashes
 ├── .env.example         # Safe environment-variable template
