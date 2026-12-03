@@ -271,6 +271,11 @@ The workflow restores DVC data, runs `dvc repro --force lstm_autoencoder`, logs
 and registers the new model through MLflow, pushes DVC outputs, and commits a
 changed lockfile.
 
+The Render Blueprint versions the repository-dispatch URL and declares the
+dispatch token as a secret environment variable. Set `RETRAIN_WEBHOOK_TOKEN`
+to a fine-grained GitHub token restricted to this repository with Contents
+write permission; never place that token in Git or the submission ZIP.
+
 ## CI/CD and cloud deployment
 
 Every push to `main` runs Ruff, all pytest tests, a frontend JavaScript syntax

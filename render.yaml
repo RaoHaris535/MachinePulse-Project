@@ -22,3 +22,7 @@ services:
         value: "1"
       - key: RETRAIN_API_KEY
         generateValue: true
+      - key: RETRAIN_WEBHOOK_URL
+        value: "https://api.github.com/repos/RaoHaris535/MachinePulse-Project/dispatches"
+      - key: RETRAIN_WEBHOOK_TOKEN
+        sync: false
