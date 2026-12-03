@@ -36,6 +36,25 @@ class PredictionResponse(BaseModel):
     drift: dict[str, object]
 
 
+class FailurePrediction(BaseModel):
+    """Failure-warning decision from the Logistic Regression baseline."""
+
+    failure_warning: bool
+    label: str
+    probability: float
+    threshold: float
+
+
+class FailurePredictionResponse(BaseModel):
+    """Batch failure-classification result for one-hour windows."""
+
+    request_id: str
+    model_name: str
+    model_version: str
+    aggregation: str
+    predictions: list[FailurePrediction]
+
+
 class RetrainRequest(BaseModel):
     """Request a remote retraining workflow run."""
 

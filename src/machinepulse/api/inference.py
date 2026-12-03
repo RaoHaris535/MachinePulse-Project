@@ -24,6 +24,74 @@ class PredictionBatch:
     scaled_values: np.ndarray
 
 
+@dataclass(frozen=True)
+class FailurePredictionBatch:
+    """Window-level failure risks aggregated from five-minute row predictions."""
+
+    probabilities: np.ndarray
+    warnings: np.ndarray
+
+
+class FailureClassifier:
+    """Phase 1 Logistic Regression baseline exposed for window-level inference."""
+
+    def __init__(
+        self,
+        *,
+        model: Any,
+        threshold: float,
+        feature_names: list[str],
+        model_name: str = "MachinePulse-Logistic-Regression",
+        model_version: str = "1",
+    ) -> None:
+        self.model = model
+        self.threshold = float(threshold)
+        self.feature_names = feature_names
+        self.model_name = model_name
+        self.model_version = model_version
+
+    @classmethod
+    def from_artifact(
+        cls,
+        model_path: str | Path,
+        *,
+        model_name: str = "MachinePulse-Logistic-Regression",
+        model_version: str = "1",
+    ) -> FailureClassifier:
+        """Restore the joblib bundle produced by the Phase 1 baseline stage."""
+        bundle = joblib.load(model_path)
+        required = {"model", "features", "threshold"}
+        missing = required - set(bundle)
+        if missing:
+            raise ValueError(f"Baseline artifact is missing fields: {sorted(missing)}")
+        return cls(
+            model=bundle["model"],
+            threshold=float(bundle["threshold"]),
+            feature_names=list(bundle["features"]),
+            model_name=model_name,
+            model_version=model_version,
+        )
+
+    def predict(self, scaled_values: np.ndarray) -> FailurePredictionBatch:
+        """Return the maximum row-level failure probability in each one-hour window."""
+        values = np.asarray(scaled_values, dtype=np.float32)
+        if values.ndim != 3 or values.shape[2] != len(self.feature_names):
+            raise ValueError(
+                "scaled instances must have shape "
+                f"(batch, sequence, {len(self.feature_names)}); received {tuple(values.shape)}"
+            )
+        if not np.isfinite(values).all():
+            raise ValueError("instances must contain only finite numeric values")
+        row_probabilities = self.model.predict_proba(
+            values.reshape(-1, len(self.feature_names))
+        )[:, 1].reshape(values.shape[0], values.shape[1])
+        window_probabilities = row_probabilities.max(axis=1).astype(np.float64)
+        return FailurePredictionBatch(
+            probabilities=window_probabilities,
+            warnings=window_probabilities >= self.threshold,
+        )
+
+
 class InferenceEngine:
     """In-memory LSTM Autoencoder and its fitted preprocessing artifacts."""
 

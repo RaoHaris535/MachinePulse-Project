@@ -62,6 +62,26 @@
       "targets": [{"expr": "machinepulse_drifted_features", "refId": "A"}],
       "title": "Drifted features",
       "type": "stat"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"h": 7, "w": 12, "x": 0, "y": 12},
+      "id": 7,
+      "options": {"legend": {"displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"expr": "sum(increase(machinepulse_anomaly_score_bucket[15m])) by (le)", "legendFormat": "score <= {{le}}", "refId": "A"}],
+      "title": "Anomaly score distribution",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 7, "w": 12, "x": 12, "y": 12},
+      "id": 8,
+      "options": {"legend": {"displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
+      "targets": [{"expr": "sum(increase(machinepulse_failure_predictions_total[15m])) by (label)", "legendFormat": "{{label}}", "refId": "A"}],
+      "title": "Failure classifications",
+      "type": "timeseries"
     }
   ],
   "refresh": "10s",

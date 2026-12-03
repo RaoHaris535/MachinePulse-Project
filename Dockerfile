@@ -26,7 +26,7 @@ COPY scripts/container-entrypoint.sh ./scripts/container-entrypoint.sh
 
 RUN addgroup --system machinepulse \
     && adduser --system --ingroup machinepulse --home /app machinepulse \
-    && mkdir -p /app/data/processed/tabular /app/models/lstm_autoencoder \
+    && mkdir -p /app/data/processed/tabular /app/models/lstm_autoencoder /app/models/baseline \
     && chown -R machinepulse:machinepulse /app/data /app/models
 
 USER machinepulse

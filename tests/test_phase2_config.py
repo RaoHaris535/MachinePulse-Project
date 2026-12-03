@@ -34,3 +34,16 @@ def test_retraining_workflow_has_remote_triggers_and_dvc() -> None:
     assert "repository_dispatch" in text
     assert "dvc repro --force lstm_autoencoder" in text
     assert "dvc push" in text
+
+
+def test_container_restores_both_serving_models() -> None:
+    entrypoint = Path("scripts/container-entrypoint.sh").read_text()
+    assert "--target models/lstm_autoencoder" in entrypoint
+    assert "--target models/baseline" in entrypoint
+    assert "--target data/processed/tabular" in entrypoint
+
+
+def test_grafana_tracks_anomaly_scores_and_failure_decisions() -> None:
+    dashboard = Path("monitoring/grafana/dashboards/machinepulse.json").read_text()
+    assert "machinepulse_anomaly_score_bucket" in dashboard
+    assert "machinepulse_failure_predictions_total" in dashboard
