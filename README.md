@@ -31,9 +31,9 @@ intervals published with the otherwise unlabeled dataset.
 
 ## Phase 2 scope
 
-- FastAPI inference service with `/predict`, `/health`, `/model`, and `/metrics`
+- FastAPI inference service with `/predict`, `/predict/failure`, `/health`, `/model`, and `/metrics`
 - Input contracts for 12 x 15 sensor windows and Phase 1 preprocessing reuse
-- Prometheus request, latency, prediction, readiness, and drift metrics
+- Prometheus request, latency, anomaly-score, failure-risk, readiness, and drift metrics
 - Rolling population-stability-index drift detection and structured JSON logs
 - Protected retraining webhook plus manual, scheduled, and drift-triggered workflow
 - Dockerfile and one-command Compose stack for API, UI, Prometheus, and Grafana
@@ -222,7 +222,7 @@ dvc push
 
 ## Inference API
 
-The API loads the exact Phase 1 checkpoint and analog-feature scaler. Raw
+The API loads both exact Phase 1 models and the analog-feature scaler. Raw
 requests are scaled before inference; callers may explicitly send already
 scaled values for controlled testing. Each instance must contain 12 consecutive
 five-minute observations in the 15-feature order returned by `/model`.
@@ -235,18 +235,25 @@ curl http://localhost:8000/health
 curl -H "Content-Type: application/json" \
   --data @examples/predict_request.json \
   http://localhost:8000/predict
+curl -H "Content-Type: application/json" \
+  --data @examples/predict_request.json \
+  http://localhost:8000/predict/failure
 ```
 
 `/predict` returns the reconstruction score, validation-selected threshold,
 normal/anomaly decision, model identity, request ID, and current drift summary.
+`/predict/failure` applies the Phase 1 Logistic Regression model to all twelve
+five-minute rows and returns the maximum row probability as the one-hour
+failure-warning risk, matching the training label's "any warning row" meaning.
 `/health` reports readiness and drift health. `/metrics` exposes Prometheus text
 format for automated scraping.
 
 ## Monitoring and retraining
 
 The service records request counts, HTTP status codes, latency histograms,
-prediction decisions, model readiness, maximum feature PSI, and the number of
-drifted features. Drift uses versioned training histograms from
+anomaly decisions and score distributions, failure classifications and risk
+distributions, both model readiness states, maximum feature PSI, and the number
+of drifted features. Drift uses versioned training histograms from
 `configs/reference_profile.json` and a bounded rolling inference sample. PSI at
 or above 0.2 flags a feature.
 

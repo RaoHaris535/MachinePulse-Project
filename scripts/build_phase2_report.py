@@ -225,11 +225,12 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
             Paragraph("2. API, containers, and CI/CD", report_styles["h1"]),
             Paragraph("FastAPI inference server", report_styles["h2"]),
             Paragraph(
-                "The `/predict` endpoint accepts up to 128 one-hour windows, each shaped 12 x "
-                "15 in the versioned feature order. Raw inputs reuse the fitted Phase 1 scaler; "
-                "the response includes reconstruction score, threshold, decision, model "
-                "version, request ID, and drift summary. `/health`, `/model`, `/metrics`, and a "
-                "protected `/retrain` endpoint complete the service contract.",
+                "The `/predict` endpoint serves LSTM anomaly detection for one-hour windows "
+                "shaped 12 x 15. `/predict/failure` serves the Phase 1 Logistic Regression "
+                "classifier and aggregates the maximum five-minute probability into a window "
+                "risk. Responses include scores, thresholds, decisions, model versions, and "
+                "request IDs. `/health`, `/model`, `/metrics`, and protected `/retrain` complete "
+                "the service contract.",
                 report_styles["body"],
             ),
             Paragraph("Container design", report_styles["h2"]),
@@ -244,14 +245,14 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
             Paragraph("Continuous integration and delivery", report_styles["h2"]),
             Paragraph(
                 "Every push to the main branch runs Ruff, checks the frontend JavaScript, and "
-                "runs all 29 tests. GitHub Actions also builds the Docker image and publishes "
+                "runs all 34 tests. GitHub Actions also builds the Docker image and publishes "
                 "the latest and commit-SHA tags to GitHub Container Registry. The final job "
                 "confirms the cloud deployment configuration.",
                 report_styles["body"],
             ),
             scaled_image(EVIDENCE / "github-actions.png", 6.45 * inch, crop=(0, 145, 1600, 820)),
             Paragraph(
-                "GitHub Actions run 47028739741: lint/test, image build/publish, and deployment "
+                "GitHub Actions run 47040472998: lint/test, image build/publish, and deployment "
                 "jobs all completed successfully.",
                 report_styles["caption"],
             ),
@@ -269,16 +270,16 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
             Paragraph("3. Monitoring, drift, and retraining", report_styles["h1"]),
             Paragraph("Monitoring implementation", report_styles["h2"]),
             Paragraph(
-                "Prometheus records endpoint/status request totals, latency histograms, model "
-                "readiness, prediction decisions, maximum PSI, and drifted-feature count. "
-                "Grafana is provisioned from source control. Structured JSON logs add request "
-                "IDs, latency, batch size, anomaly count, and drift status for each call.",
+                "Prometheus records request totals, latency, both model readiness states, "
+                "anomaly-score histograms, failure-risk histograms, decisions, maximum PSI, and "
+                "drifted-feature count. Grafana is provisioned from source control. Structured "
+                "JSON logs add request IDs, latency, batch size, and drift status.",
                 report_styles["body"],
             ),
             scaled_image(EVIDENCE / "grafana-monitoring.png", 6.45 * inch, crop=(0, 0, 1600, 560)),
             Paragraph(
-                "Real sample traffic: healthy model, request rate and p95 latency, 11 anomaly "
-                "decisions, PSI 27.6, and 14 shifted features.",
+                "Real sample traffic: healthy model, request rate, p95 latency, anomaly-score "
+                "distribution, failure classifications, PSI, and shifted-feature count.",
                 report_styles["caption"],
             ),
             Paragraph("Drift and retraining", report_styles["h2"]),
@@ -315,14 +316,19 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
                 "Render builds the versioned Dockerfile, injects DagsHub credentials only at "
                 "runtime, restores DVC artifacts, and validates `/health` before routing "
                 "traffic. Vercel serves a responsive static dashboard that calls the Render API "
-                "directly and displays readiness, model version, threshold, drift status, and "
-                "live predictions.",
+                "directly and displays readiness, model versions, sensor traces, drift status, "
+                "and live anomaly and failure predictions.",
                 report_styles["body"],
             ),
-            scaled_image(EVIDENCE / "live-dashboard.png", 6.45 * inch),
+            scaled_image(
+                EVIDENCE / "live-dashboard.png",
+                5.75 * inch,
+                crop=(0, 520, 1462, 1750),
+            ),
             Paragraph(
-                "Public Vercel UI connected to the healthy Render API and displaying model v1, "
-                "a completed anomaly prediction, reconstruction score, threshold, and drift state.",
+                "Public Vercel UI connected to the healthy Render API and displaying sensor "
+                "traces, LSTM anomaly output, Logistic Regression failure risk, thresholds, and "
+                "drift state.",
                 report_styles["caption"],
             ),
             Paragraph("Whole-project summary", report_styles["h2"]),
@@ -344,7 +350,7 @@ def build_report(output: Path, api_url: str, ui_url: str) -> None:
                 report_styles["body"],
             ),
             Paragraph(
-                "<b>Final verification:</b> 29 tests passed; Ruff passed; DVC pipeline current; "
+                "<b>Final verification:</b> 34 tests passed; Ruff passed; DVC pipeline current; "
                 "DVC remote synchronized; CI/CD successful; four Compose services healthy; live "
                 "API and dashboard checked after deployment.",
                 report_styles["body"],

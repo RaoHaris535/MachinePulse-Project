@@ -18,7 +18,7 @@ Use this order for a short 5-7 minute demonstration.
    is healthy and `model_ready` is true. The free Render service may need about
    50 seconds to wake up after inactivity.
 2. Open https://machinepulse-api.onrender.com/docs and show the `/health`,
-   `/model`, `/predict`, and `/retrain` endpoints.
+   `/model`, `/predict`, `/predict/failure`, and `/retrain` endpoints.
 3. Open `/model` from Swagger and execute it. Explain that the input shape is
    12 time steps by 15 sensor features and that the model version is 1.
 
@@ -27,9 +27,10 @@ Use this order for a short 5-7 minute demonstration.
 1. Open https://machinepulse-project.vercel.app.
 2. Wait until the top badge says `API ONLINE`.
 3. Click **Run live prediction**.
-4. Show the returned decision, reconstruction error, threshold, request ID,
-   latency, and drift status. The included sample is intentionally an all-zero
-   scaled window, so an anomaly result is expected.
+4. Show the three sensor traces and the returned LSTM anomaly decision,
+   reconstruction error, Logistic Regression failure decision, risk,
+   thresholds, request IDs, latency, and drift status. The versioned sample is
+   sent to both models.
 
 ## 4. Show the local Docker stack
 
@@ -49,8 +50,9 @@ Then open:
 
 Grafana permits anonymous viewer access. If a login is requested, use username
 `admin` and password `machinepulse`. Open the provisioned MachinePulse dashboard
-and show model readiness, request rate, p95 latency, anomaly count, maximum PSI,
-and drifted-feature count.
+and show model readiness, request rate, p95 latency, anomaly decisions, anomaly
+score distribution, failure classifications, maximum PSI, and drifted-feature
+count.
 
 Run several predictions from the local dashboard so the monitoring graphs have
 fresh data. When finished, stop the containers without removing them:
@@ -80,7 +82,8 @@ does not need to be run during the presentation because training takes longer.
 - Raw data and model weights are excluded from Git.
 - DVC versions data and model artifacts on DagsHub.
 - MLflow tracks experiments and stores the registered LSTM model.
-- FastAPI provides inference, health, model information, and metrics.
+- FastAPI provides anomaly and failure inference, health, model information,
+  and metrics.
 - Docker Compose starts the API, frontend, Prometheus, and Grafana together.
 - GitHub Actions runs tests and builds/publishes the container on every push.
 - Render hosts the API and Vercel hosts the dashboard.
