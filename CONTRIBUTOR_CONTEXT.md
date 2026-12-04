@@ -25,7 +25,7 @@ Last verified: **December 4, 2026 (Asia/Karachi)**
 | Render API | Healthy; LSTM and Logistic Regression models both ready |
 | Vercel frontend | Live with dual-model predictions and sensor charts |
 | Submission report | Four pages and updated for the dual-model system |
-| Submission archive | 99 files, no raw data, weights, Git metadata, venv, or credentials |
+| Submission archive | 100 files, including this handoff; no raw data, weights, Git metadata, venv, or credentials |
 
 Important links:
 
