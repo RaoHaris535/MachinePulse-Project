@@ -360,6 +360,11 @@ Every contributor should configure their own Git name and email and commit a
 real, reviewable change. Commit history should reflect actual contributions;
 credentials and generated datasets must never be committed.
 
+New contributors should first read the complete
+[contributor context and handoff](CONTRIBUTOR_CONTEXT.md), which documents the
+current architecture, verified deployment state, workflow, safety rules, and
+recommended contribution process.
+
 ## Dataset citation
 
 Davari, N., Veloso, B., Ribeiro, R., and Gama, J. (2021). *MetroPT-3 Dataset*.
