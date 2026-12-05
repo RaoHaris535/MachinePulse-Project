@@ -59,7 +59,19 @@
           </div>
 
           <div id="tableMode">
-            <p class="muted compact">Tip: use <code>scaled: false</code> for real/raw sensor units. Use <code>scaled: true</code> only if you already applied the training scaler. Changing a value changes how “normal” that 1-hour pattern looks to the models.</p>
+            <p class="muted compact">Tip: use <code>scaled: false</code> for real/raw sensor units. Use <code>scaled: true</code> only if you already applied the training scaler. Click any cell to see what that sensor means.</p>
+            <div class="feature-focus" id="featureFocus" aria-live="polite">
+              <div class="feature-focus-head">
+                <span class="eyebrow">Selected sensor</span>
+                <strong id="focusName">Click a table cell</strong>
+              </div>
+              <p id="focusDesc" class="muted compact">Select any value in the table to see what it measures, expected range, and how changing it affects the prediction.</p>
+              <div class="focus-meta">
+                <span class="focus-pill" id="focusKind">-</span>
+                <span class="focus-pill" id="focusRange">-</span>
+                <span class="focus-pill" id="focusEffect">Affects anomaly/risk pattern</span>
+              </div>
+            </div>
             <div class="table-wrap">
               <table class="input-table" aria-label="Sensor input table">
                 <thead id="inputHead"></thead>
@@ -91,15 +103,29 @@
             <p>Run a prediction to compare anomaly and failure-warning results for your window.</p>
           </div>
           <div class="result-content" id="resultContent" hidden>
-            <div class="decision"><span id="decisionIcon">!</span><div><small>Model decision</small><strong id="decisionLabel">-</strong></div></div>
+            <div class="result-summary" id="resultSummary">
+              <p class="eyebrow">What this means</p>
+              <h3 id="summaryTitle">Waiting for prediction</h3>
+              <p id="summaryText" class="muted compact">Run a prediction to get a plain-language explanation.</p>
+            </div>
+            <div class="decision"><span id="decisionIcon">!</span><div><small>Anomaly model (LSTM)</small><strong id="decisionLabel">-</strong></div></div>
             <div class="score-row"><div><small>Reconstruction error</small><strong id="score">-</strong></div><div><small>Threshold</small><strong id="resultThreshold">-</strong></div></div>
             <div class="score-track"><span id="scoreBar"></span><i id="thresholdMarker"></i></div>
+            <p class="plain-note" id="anomalyNote">-</p>
             <div class="failure-result" id="failureDecision">
-              <div><small>Logistic failure classifier</small><strong id="failureLabel">-</strong></div>
+              <div><small>Failure-warning model (Logistic Regression)</small><strong id="failureLabel">-</strong></div>
               <div><small>Risk / threshold</small><strong><span id="failureProbability">-</span> / <span id="failureThreshold">-</span></strong></div>
             </div>
-            <p class="request-id" id="requestId"></p>
-            <p class="request-id" id="failureRequestId"></p>
+            <p class="plain-note" id="failureNote">-</p>
+            <div class="recommendations">
+              <p class="eyebrow">Recommended actions</p>
+              <ul id="recommendationsList" class="recommendations-list"></ul>
+            </div>
+            <details class="tech-details">
+              <summary>Technical details</summary>
+              <p class="request-id" id="requestId"></p>
+              <p class="request-id" id="failureRequestId"></p>
+            </details>
           </div>
         </article>
       </section>

@@ -1,21 +1,21 @@
 const config = window.MACHINEPULSE_CONFIG || {};
 const FEATURE_NAMES = ["TP2","TP3","H1","DV_pressure","Reservoirs","Oil_temperature","Motor_current","COMP","DV_eletric","Towers","MPG","LPS","Pressure_switch","Oil_level","Caudal_impulses"];
 const FEATURE_META = {
-  TP2:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Compressor pressure"},
-  TP3:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Pneumatic panel pressure"},
-  H1:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Cyclonic separator discharge pressure drop"},
-  DV_pressure:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Air-dryer tower discharge pressure drop (0 can mean under load)"},
-  Reservoirs:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Downstream reservoir pressure"},
-  Oil_temperature:{unit:"°C",kind:"analog",min:0,max:150,desc:"Compressor oil temperature"},
-  Motor_current:{unit:"A",kind:"analog",min:-1,max:50,desc:"Motor phase current (~0 off, ~4 offloaded, ~7 load, ~9 start)"},
-  COMP:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Air intake valve (1=no intake/off or offloaded)"},
-  DV_eletric:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Outlet valve (1=under load)"},
-  Towers:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Drying tower selector (0=tower 1, 1=tower 2)"},
-  MPG:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Load-start signal when APU pressure < ~8.2 bar"},
-  LPS:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Low pressure signal (< ~7 bar)"},
-  Pressure_switch:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Discharge/pilot control valve signal"},
-  Oil_level:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Oil level warning (1=below expected)"},
-  Caudal_impulses:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Airflow pulse count signal"}
+  TP2:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Compressor pressure. Shows how much pressure the compressor is building.",effect:"Unusual pressure swings or values far from normal can make the window look abnormal."},
+  TP3:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Pneumatic panel pressure after the compressor.",effect:"If TP3 drifts away from normal/reservoir pressure, the system may look unstable."},
+  H1:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Pressure drop related to cyclonic separator discharge.",effect:"Strange discharge behavior can increase anomaly or warning risk."},
+  DV_pressure:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Air-dryer tower discharge pressure drop. Near 0 can happen when compressor is under load.",effect:"Abnormal dryer discharge patterns can signal unhealthy operation."},
+  Reservoirs:{unit:"bar",kind:"analog",min:-1,max:20,desc:"Downstream reservoir pressure (storage tanks), usually close to TP3.",effect:"Low or unstable reservoir pressure can indicate leakage or poor air delivery."},
+  Oil_temperature:{unit:"°C",kind:"analog",min:0,max:150,desc:"Compressor oil temperature.",effect:"Higher-than-normal temperature can indicate stress/overheating and raise risk."},
+  Motor_current:{unit:"A",kind:"analog",min:-1,max:50,desc:"Motor phase current. Rough guide: ~0 off, ~4 offloaded, ~7 under load, ~9 starting.",effect:"Abnormal current patterns can indicate load/electrical/mechanical issues."},
+  COMP:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Air intake valve signal. 1 means no air intake (off or offloaded).",effect:"Unexpected on/off pattern over the hour can change the model decision."},
+  DV_eletric:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Outlet valve electrical signal. 1 means compressor is under load.",effect:"Load-state patterns that don't match normal operation can raise anomaly score."},
+  Towers:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Air-drying tower selector (0 = tower 1, 1 = tower 2).",effect:"Unusual switching patterns may look abnormal to the model."},
+  MPG:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Load-start signal when APU pressure drops below ~8.2 bar.",effect:"Frequent/abnormal starts can indicate pressure problems."},
+  LPS:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Low-pressure signal (activates below ~7 bar).",effect:"If active often, it suggests low-pressure events and can increase risk."},
+  Pressure_switch:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Discharge/pilot control valve signal.",effect:"Unexpected switching can contribute to an abnormal window pattern."},
+  Oil_level:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Oil level warning. 1 means oil is below expected level.",effect:"A value of 1 is a warning sign and should be checked."},
+  Caudal_impulses:{unit:"0/1",kind:"digital",min:0,max:1,desc:"Airflow pulse signal from APU to reservoirs.",effect:"Irregular airflow pulses can indicate abnormal air delivery behavior."}
 };
 const DEMO_WINDOW = [
   [-0.5221, -0.6984, 0.3268, -0.2045, -0.6994, 0.0975, -0.907, 1, 0, 1, 1, 0, 1, 1, 1],
@@ -46,7 +46,9 @@ const elements = {
   failureRequestId: byId("failureRequestId"),
   inputHead: byId("inputHead"), inputBody: byId("inputBody"), scaledInput: byId("scaledInput"),
   loadSample: byId("loadSample"), clearRows: byId("clearRows"), jsonInput: byId("jsonInput"), applyJson: byId("applyJson"),
-  tableMode: byId("tableMode"), jsonMode: byId("jsonMode")
+  tableMode: byId("tableMode"), jsonMode: byId("jsonMode"),
+  focusName: byId("focusName"), focusDesc: byId("focusDesc"), focusKind: byId("focusKind"), focusRange: byId("focusRange"), focusEffect: byId("focusEffect"),
+  resultSummary: byId("resultSummary"), summaryTitle: byId("summaryTitle"), summaryText: byId("summaryText"), anomalyNote: byId("anomalyNote"), failureNote: byId("failureNote"), recommendationsList: byId("recommendationsList")
 };
 
 const normalizeUrl = (value) => value.trim().replace(/\/$/, "");
@@ -54,7 +56,7 @@ const storedUrl = localStorage.getItem("machinepulseApiUrl");
 elements.apiUrl.value = storedUrl || config.defaultApiUrl || "http://localhost:8000";
 
 function apiUrl(path = "") { return `${normalizeUrl(elements.apiUrl.value)}${path}`; }
-function setError(message = "") { elements.error.hidden = !message; elements.error.textContent = message; }
+function setError(message = "") { elements.error.hidden = !message; elements.error.textContent = message; if (message) elements.error.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 function setConnection(online, text) {
   const badge = elements.connection.closest(".connection");
   badge.classList.toggle("online", online);
@@ -64,11 +66,27 @@ function setConnection(online, text) {
 function number(value, digits = 4) { return Number(value).toFixed(digits); }
 function cloneWindow(values) { return values.map((row) => row.slice()); }
 
+function showFeatureFocus(featureName) {
+  const meta = FEATURE_META[featureName];
+  if (!meta) return;
+  elements.focusName.textContent = `${featureName} (${meta.unit})`;
+  elements.focusDesc.textContent = meta.desc;
+  elements.focusKind.textContent = meta.kind === "digital" ? "Digital signal (0 or 1)" : "Analog sensor";
+  elements.focusRange.textContent = meta.kind === "digital" ? "Allowed values: 0 or 1" : `Typical raw range: ${meta.min} to ${meta.max} ${meta.unit}`;
+  elements.focusEffect.textContent = meta.effect;
+}
+
+function setActiveCell(rowIndex, colIndex) {
+  elements.inputBody.querySelectorAll("td").forEach((td) => td.classList.remove("active-cell"));
+  const input = elements.inputBody.querySelector(`[data-row="${rowIndex}"][data-col="${colIndex}"]`);
+  if (input && input.parentElement) input.parentElement.classList.add("active-cell");
+}
+
 function buildInputTable() {
   const headerCells = ["<th>Step</th>"].concat(FEATURE_NAMES.map((name) => {
     const meta = FEATURE_META[name];
     const hint = meta.kind === "digital" ? "0/1" : meta.unit;
-    return `<th title="${meta.desc} (${hint})">${name}<small>${hint}</small></th>`;
+    return `<th title="${meta.desc}"><button type="button" class="col-help" data-feature="${name}">${name}<small>${hint}</small></button></th>`;
   }));
   elements.inputHead.innerHTML = `<tr>${headerCells.join("")}</tr>`;
   elements.inputBody.innerHTML = DEMO_WINDOW.map((row, rowIndex) => {
@@ -78,11 +96,17 @@ function buildInputTable() {
       const step = meta.kind === "digital" ? "1" : "any";
       const min = meta.kind === "digital" ? 0 : "";
       const max = meta.kind === "digital" ? 1 : "";
-      cells.push(`<td><input class="cell-input" data-row="${rowIndex}" data-col="${colIndex}" type="number" step="${step}" ${min !== "" ? `min="${min}"` : ""} ${max !== "" ? `max="${max}"` : ""} value="${row[colIndex]}" aria-label="${name} row ${rowIndex + 1}"></td>`);
+      cells.push(`<td><input class="cell-input" data-row="${rowIndex}" data-col="${colIndex}" data-feature="${name}" type="number" step="${step}" ${min !== "" ? `min="${min}"` : ""} ${max !== "" ? `max="${max}"` : ""} value="${row[colIndex]}" aria-label="${name} row ${rowIndex + 1}"></td>`);
     });
     return `<tr>${cells.join("")}</tr>`;
   }).join("");
+
+  elements.inputHead.querySelectorAll(".col-help").forEach((button) => {
+    button.addEventListener("click", () => showFeatureFocus(button.dataset.feature));
+  });
   elements.inputBody.querySelectorAll(".cell-input").forEach((input) => {
+    input.addEventListener("focus", () => { showFeatureFocus(input.dataset.feature); setActiveCell(input.dataset.row, input.dataset.col); });
+    input.addEventListener("click", () => { showFeatureFocus(input.dataset.feature); setActiveCell(input.dataset.row, input.dataset.col); });
     input.addEventListener("input", () => { syncJsonFromTable(); drawSampleCharts(); });
   });
 }
@@ -176,6 +200,94 @@ function drawSampleCharts() {
   drawSensorTrace("motorChart", 6, "motorLatest");
 }
 
+function average(values) { return values.reduce((sum, value) => sum + value, 0) / values.length; }
+
+function collectInputSignals(windowData) {
+  const signals = [];
+  const last = windowData[windowData.length - 1];
+  const oil = windowData.map((row) => row[5]);
+  const motor = windowData.map((row) => row[6]);
+  const reservoir = windowData.map((row) => row[4]);
+  const oilRise = oil[oil.length - 1] - oil[0];
+  const motorMax = Math.max(...motor);
+  const motorAvg = average(motor);
+  const lpsCount = windowData.filter((row) => row[11] === 1).length;
+  const oilLevelWarnings = windowData.filter((row) => row[13] === 1).length;
+
+  if (oilLevelWarnings > 0) signals.push(`Oil level warning is active in ${oilLevelWarnings} of 12 readings.`);
+  if (lpsCount > 0) signals.push(`Low-pressure signal (LPS) was active in ${lpsCount} of 12 readings.`);
+  if (motorMax > 8.5 || motorAvg > 7.5) signals.push(`Motor current is high (max ${motorMax.toFixed(2)} A), which can indicate heavy load or stress.`);
+  if (oilRise > 5) signals.push(`Oil temperature rises by ${oilRise.toFixed(2)} across the hour.`);
+  if (Math.abs(last[4] - last[1]) > 2) signals.push(`Reservoir pressure and TP3 are far apart in the latest reading, which can indicate pressure imbalance.`);
+  if (signals.length === 0) signals.push("No obvious warning flags were found in the basic sensor checks (oil level, low-pressure signal, motor/current spike, temperature rise)." );
+  return signals;
+}
+
+function renderRecommendations(items) {
+  elements.recommendationsList.innerHTML = "";
+  items.forEach((item) => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    elements.recommendationsList.appendChild(li);
+  });
+}
+
+function explainResult(windowData, prediction, failure, driftStatus) {
+  const signals = collectInputSignals(windowData);
+  const anomaly = Boolean(prediction.anomaly);
+  const warning = Boolean(failure.failure_warning);
+  const scoreGap = prediction.score - prediction.threshold;
+  const riskGap = failure.probability - failure.threshold;
+
+  let title = "Normal behavior";
+  let tone = "good";
+  let summary = "Both models think this 1-hour window looks normal. The sensor pattern is close to what the system learned as healthy operation.";
+  const actions = [];
+
+  if (anomaly && warning) {
+    title = "High risk - unusual and failure-like";
+    tone = "bad";
+    summary = "Both models are concerned. The LSTM says this window does not look like normal compressor behavior, and the Logistic Regression model sees a pattern similar to past pre-failure periods.";
+    actions.push("Inspect the compressor soon (pressure, leaks, oil level, and motor load).");
+    actions.push("Compare this window with nearby time windows to confirm the issue is persistent, not a one-off spike.");
+  } else if (anomaly && !warning) {
+    title = "Unusual pattern detected";
+    tone = "warn";
+    summary = "The LSTM thinks this window is unusual compared to normal operation, but the failure-warning model is not strongly predicting an upcoming failure. This can be an early warning or a new operating pattern.";
+    actions.push("Monitor the next few windows closely and check for sudden sensor changes.");
+    actions.push("Review pressure/temperature/current trends before taking maintenance action.");
+  } else if (!anomaly && warning) {
+    title = "Failure-warning pattern detected";
+    tone = "warn";
+    summary = "The failure-warning model sees similarity to historical pre-failure behavior, even though the LSTM anomaly score is below its threshold. Treat this as a caution signal.";
+    actions.push("Check maintenance indicators: oil level, low-pressure alarms, temperature, and motor current.");
+    actions.push("Run another nearby window and inspect real-time sensor trends.");
+  } else {
+    actions.push("No urgent action from this window. Keep monitoring normally.");
+    actions.push("If you expected a fault, try a real/raw window around the incident time (12 rows × 15 values). ");
+  }
+
+  actions.push(`Input checks: ${signals[0]}`);
+  if (signals.length > 1) actions.push(`Another check: ${signals[1]}`);
+  if (driftStatus && driftStatus !== "insufficient_data" && driftStatus !== "no_drift") {
+    actions.push(`Drift monitor status is "${String(driftStatus).replaceAll("_", " ")}" - recent inputs may be different from training data, so review results carefully.`);
+  }
+
+  elements.resultSummary.className = `result-summary ${tone}`;
+  elements.summaryTitle.textContent = title;
+  elements.summaryText.textContent = summary;
+
+  elements.anomalyNote.textContent = anomaly
+    ? `Simple meaning: this 1-hour pattern looks different from normal. The score is ${number(prediction.score, 6)}, which is above the threshold ${number(prediction.threshold, 6)} (by ${number(Math.abs(scoreGap), 6)}).`
+    : `Simple meaning: this 1-hour pattern looks close to normal. The score is ${number(prediction.score, 6)}, which is below the threshold ${number(prediction.threshold, 6)}.`;
+
+  elements.failureNote.textContent = warning
+    ? `Simple meaning: this window looks similar to past warning/failure periods. Risk is ${number(failure.probability * 100, 2)}% (threshold ${number(failure.threshold * 100, 2)}%, +${number(Math.abs(riskGap) * 100, 2)}%).`
+    : `Simple meaning: this window does not strongly match past warning/failure periods. Risk is ${number(failure.probability * 100, 2)}% (threshold ${number(failure.threshold * 100, 2)}%).`;
+
+  renderRecommendations(actions);
+}
+
 async function refreshHealth() {
   elements.docs.href = apiUrl("/docs");
   try {
@@ -267,14 +379,17 @@ elements.predict.addEventListener("click", async () => {
     elements.requestId.textContent = `anomaly request ${result.request_id} | drift ${result.drift.status}`;
     elements.failureRequestId.textContent = `failure request ${failureResult.request_id} | max row probability`;
     elements.latency.textContent = `${Math.round(elapsed)} ms round trip`;
+    explainResult(payload.instances[0], prediction, failure, result.drift?.status);
     drawSampleCharts();
     refreshHealth();
+    elements.content.scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (error) { setError(error.message); }
   finally { elements.predict.disabled = false; elements.predict.querySelector("span").textContent = "Run live prediction"; }
 });
 
 buildInputTable();
 elements.scaledInput.checked = true;
+showFeatureFocus("TP2");
 syncJsonFromTable();
 drawSampleCharts();
 refreshHealth();
