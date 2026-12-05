@@ -348,7 +348,9 @@ async function refreshHealth() {
     elements.failureModelStatus.textContent = health.failure_model_ready ? "Logistic Regression ready" : "Classifier unavailable";
     elements.drift.textContent = String(health.drift.status).replaceAll("_", " "); elements.driftRows.textContent = `${health.drift.sample_rows} monitored rows`;
     elements.threshold.textContent = number(model.threshold); elements.resultThreshold.textContent = number(model.threshold);
-    if (model.failure_classifier) elements.failureThreshold.textContent = number(model.failure_classifier.threshold, 6);
+    if (model.failure_classifier) {
+      elements.failureThreshold.textContent = `${number(model.failure_classifier.threshold * 100, 2)}%`;
+    }
   } catch (error) {
     setConnection(false, "API unavailable"); elements.service.textContent = "offline"; elements.service.className = "bad";
     elements.failureModel.textContent = "offline"; elements.failureModel.className = "bad"; elements.uptime.textContent = error.message;
