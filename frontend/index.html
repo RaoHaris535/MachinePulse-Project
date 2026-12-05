@@ -41,13 +41,45 @@
 
       <section class="workspace">
         <article class="panel control-panel">
-          <div class="panel-heading"><div><p class="eyebrow">Inference control</p><h2>Test a sensor window</h2></div><span class="tag">12 × 15</span></div>
-          <p class="muted">The sample is an already-scaled one-hour window with 12 five-minute observations and 15 sensor features.</p>
+          <div class="panel-heading"><div><p class="eyebrow">Inference control</p><h2>Test a sensor window</h2></div><span class="tag">12 &times; 15</span></div>
+          <p class="muted">Send your own one-hour compressor window. Each prediction needs <strong>12 rows</strong> (5-minute readings, oldest to newest) &times; <strong>15 sensor features</strong> in the fixed order below. You can edit the table, paste JSON, or reset the demo sample.</p>
           <label for="apiUrl">Render API endpoint</label>
           <div class="url-row"><input id="apiUrl" type="url" autocomplete="url"><button id="saveUrl" class="secondary">Save</button></div>
+
+          <div class="input-toolbar">
+            <div class="input-modes" role="group" aria-label="Input mode">
+              <button type="button" class="mode-button active" data-mode="table">Table</button>
+              <button type="button" class="mode-button" data-mode="json">JSON</button>
+            </div>
+            <div class="input-tools">
+              <label class="toggle"><input id="scaledInput" type="checkbox"><span>Values already scaled</span></label>
+              <button type="button" id="loadSample" class="secondary small">Load demo sample</button>
+              <button type="button" id="clearRows" class="secondary small">Clear values</button>
+            </div>
+          </div>
+
+          <div id="tableMode">
+            <p class="muted compact">Tip: use <code>scaled: false</code> for real/raw sensor units. Use <code>scaled: true</code> only if you already applied the training scaler. Changing a value changes how “normal” that 1-hour pattern looks to the models.</p>
+            <div class="table-wrap">
+              <table class="input-table" aria-label="Sensor input table">
+                <thead id="inputHead"></thead>
+                <tbody id="inputBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="jsonMode" class="json-mode" hidden>
+            <label for="jsonInput">Window JSON (12 rows &times; 15 values)</label>
+            <textarea id="jsonInput" rows="10" spellcheck="false" aria-describedby="jsonHelp"></textarea>
+            <p id="jsonHelp" class="muted compact">Paste either a <code>12x15</code> array or a full payload like <code>{"instances":[...12x15...],"scaled":false}</code>.</p>
+            <div class="actions compact-actions">
+              <button type="button" id="applyJson" class="secondary">Apply JSON to table</button>
+            </div>
+          </div>
+
           <div class="actions">
-            <button id="predictButton" class="primary"><span>Run live prediction</span><b aria-hidden="true">→</b></button>
-            <a id="docsLink" class="text-link" target="_blank" rel="noreferrer">Open API docs ↗</a>
+            <button id="predictButton" class="primary"><span>Run live prediction</span><b aria-hidden="true">&rarr;</b></button>
+            <a id="docsLink" class="text-link" target="_blank" rel="noreferrer">Open API docs &nearr;</a>
           </div>
           <div id="errorBox" class="error-box" hidden></div>
         </article>
@@ -56,15 +88,15 @@
           <div class="panel-heading"><div><p class="eyebrow">Latest model output</p><h2>Prediction result</h2></div><span class="tag muted-tag" id="latency">No request yet</span></div>
           <div class="result-empty" id="resultEmpty">
             <div class="empty-wave"><i></i><i></i><i></i><i></i><i></i></div>
-            <p>Run the live sample to compare anomaly and failure predictions.</p>
+            <p>Run a prediction to compare anomaly and failure-warning results for your window.</p>
           </div>
           <div class="result-content" id="resultContent" hidden>
-            <div class="decision"><span id="decisionIcon">!</span><div><small>Model decision</small><strong id="decisionLabel">—</strong></div></div>
-            <div class="score-row"><div><small>Reconstruction error</small><strong id="score">—</strong></div><div><small>Threshold</small><strong id="resultThreshold">—</strong></div></div>
+            <div class="decision"><span id="decisionIcon">!</span><div><small>Model decision</small><strong id="decisionLabel">-</strong></div></div>
+            <div class="score-row"><div><small>Reconstruction error</small><strong id="score">-</strong></div><div><small>Threshold</small><strong id="resultThreshold">-</strong></div></div>
             <div class="score-track"><span id="scoreBar"></span><i id="thresholdMarker"></i></div>
             <div class="failure-result" id="failureDecision">
-              <div><small>Logistic failure classifier</small><strong id="failureLabel">—</strong></div>
-              <div><small>Risk / threshold</small><strong><span id="failureProbability">—</span> / <span id="failureThreshold">—</span></strong></div>
+              <div><small>Logistic failure classifier</small><strong id="failureLabel">-</strong></div>
+              <div><small>Risk / threshold</small><strong><span id="failureProbability">-</span> / <span id="failureThreshold">-</span></strong></div>
             </div>
             <p class="request-id" id="requestId"></p>
             <p class="request-id" id="failureRequestId"></p>
@@ -75,16 +107,57 @@
       <section class="panel sensor-panel" aria-label="Sample sensor readings">
         <div class="panel-heading">
           <div><p class="eyebrow">Input observability</p><h2>Selected sensor readings</h2></div>
-          <span class="tag">5-minute intervals · standardized</span>
+          <span class="tag">From the current input window</span>
         </div>
-        <p class="muted">These traces show three features from the same versioned 12 × 15 sample sent to both models.</p>
+        <p class="muted">These traces show three features from the window currently in the editor (the same values sent when you run prediction).</p>
         <div class="sensor-grid">
-          <article class="sensor-card"><div><span>TP2 pressure</span><strong id="tp2Latest">—</strong></div><svg id="tp2Chart" viewBox="0 0 320 110" role="img" aria-label="TP2 standardized readings"></svg></article>
-          <article class="sensor-card"><div><span>Oil temperature</span><strong id="oilLatest">—</strong></div><svg id="oilChart" viewBox="0 0 320 110" role="img" aria-label="Oil temperature standardized readings"></svg></article>
-          <article class="sensor-card"><div><span>Motor current</span><strong id="motorLatest">—</strong></div><svg id="motorChart" viewBox="0 0 320 110" role="img" aria-label="Motor current standardized readings"></svg></article>
+          <article class="sensor-card"><div><span>TP2 pressure</span><strong id="tp2Latest">-</strong></div><svg id="tp2Chart" viewBox="0 0 320 110" role="img" aria-label="TP2 readings"></svg></article>
+          <article class="sensor-card"><div><span>Oil temperature</span><strong id="oilLatest">-</strong></div><svg id="oilChart" viewBox="0 0 320 110" role="img" aria-label="Oil temperature readings"></svg></article>
+          <article class="sensor-card"><div><span>Motor current</span><strong id="motorLatest">-</strong></div><svg id="motorChart" viewBox="0 0 320 110" role="img" aria-label="Motor current readings"></svg></article>
         </div>
       </section>
 
+      <section class="panel guide-panel" aria-label="Feature guide">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Feature guide</p><h2>What each value means</h2></div>
+          <span class="tag">15 features</span>
+        </div>
+        <p class="muted">The MetroPT-3 sensors come from a train air-production unit (APU) compressor. Use the exact column order below. For <strong>raw</strong> mode (<code>scaled: false</code>), enter real sensor units/ranges; the API applies the same scaler used in training. For <strong>scaled</strong> mode, enter pre-standardized values (the demo uses this).</p>
+        <div class="guide-grid">
+          <article class="guide-card"><h3>How the 12 &times; 15 window works</h3>
+            <ul>
+              <li><strong>12 rows</strong> = 12 readings, 5 minutes apart, in time order (row 1 oldest &rarr; row 12 newest) = 1 hour.</li>
+              <li><strong>15 columns</strong> = the sensor features in the fixed order shown in the table.</li>
+              <li><strong>One prediction</strong> needs the full window. You can send 1&ndash;128 windows via API; this UI sends 1 window.</li>
+              <li><strong>If you edit values:</strong> you change the pattern the models see. Higher reconstruction error / risk means the window looks less like normal operation or more like historical pre-failure behavior.</li>
+              <li><strong>Not a root-cause diagnosis:</strong> models output anomaly/risk signals, not “this exact part is broken”.</li>
+            </ul>
+          </article>
+          <article class="guide-card"><h3>Analog sensors (real units when raw)</h3>
+            <ul class="feature-list">
+              <li><code>TP2</code> Compressor pressure (bar). Typical validation range -1 to 20.</li>
+              <li><code>TP3</code> Pneumatic panel pressure (bar). -1 to 20.</li>
+              <li><code>H1</code> Pressure drop after cyclonic separator discharge (bar). -1 to 20.</li>
+              <li><code>DV_pressure</code> Air-dryer tower discharge pressure drop (bar). Near 0 can mean compressor under load. -1 to 20.</li>
+              <li><code>Reservoirs</code> Downstream reservoir pressure (bar), usually close to TP3. -1 to 20.</li>
+              <li><code>Oil_temperature</code> Compressor oil temperature (&deg;C). 0 to 150.</li>
+              <li><code>Motor_current</code> Motor phase current (A). ~0 off, ~4 offloaded, ~7 under load, ~9 start. -1 to 50.</li>
+            </ul>
+          </article>
+          <article class="guide-card"><h3>Digital signals (0 or 1)</h3>
+            <ul class="feature-list">
+              <li><code>COMP</code> Air intake valve signal (1 = no intake / off or offloaded).</li>
+              <li><code>DV_eletric</code> Outlet valve signal (1 = compressor under load).</li>
+              <li><code>Towers</code> Air-drying tower selector (0 = tower 1, 1 = tower 2).</li>
+              <li><code>MPG</code> Load start signal when APU pressure drops below ~8.2 bar.</li>
+              <li><code>LPS</code> Low-pressure signal (active when pressure drops below ~7 bar).</li>
+              <li><code>Pressure_switch</code> Pilot control valve / discharge detection signal.</li>
+              <li><code>Oil_level</code> Oil level warning (1 = below expected level).</li>
+              <li><code>Caudal_impulses</code> Airflow pulse signal from APU to reservoirs.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
       <section class="pipeline-strip">
         <div><span>01</span><strong>DVC</strong><small>Versioned data & artifacts</small></div><b>→</b>
         <div><span>02</span><strong>MLflow</strong><small>Registered model v1</small></div><b>→</b>
