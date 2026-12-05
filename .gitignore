@@ -55,3 +55,7 @@ dist/
 submissions/
 *.zip
 tmp/
+
+# Local scratch/demo scripts
+playwright_*.py
+
