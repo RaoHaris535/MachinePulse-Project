@@ -121,11 +121,14 @@
             <div class="decision"><span id="decisionIcon">!</span><div><small>Anomaly model (LSTM)</small><strong id="decisionLabel">-</strong></div></div>
             <div class="score-row"><div><small>Reconstruction error</small><strong id="score">-</strong></div><div><small>Threshold</small><strong id="resultThreshold">-</strong></div></div>
             <div class="score-track"><span id="scoreBar"></span><i id="thresholdMarker"></i></div>
+            <div class="bar-labels"><span>0</span><span id="scoreScaleLabel">score scale</span></div>
             <p class="plain-note" id="anomalyNote">-</p>
             <div class="failure-result" id="failureDecision">
               <div><small>Failure-warning model (Logistic Regression)</small><strong id="failureLabel">-</strong></div>
               <div><small>Risk / threshold</small><strong><span id="failureProbability">-</span> / <span id="failureThreshold">-</span></strong></div>
             </div>
+            <div class="score-track risk-track"><span id="riskBar"></span><i id="riskMarker"></i></div>
+            <div class="bar-labels"><span>0%</span><span id="riskScaleLabel">100%</span></div>
             <p class="plain-note" id="failureNote">-</p>
             <div class="recommendations">
               <p class="eyebrow">Recommended actions</p>

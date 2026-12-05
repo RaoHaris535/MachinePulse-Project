@@ -35,97 +35,45 @@ const DEMO_WINDOW = [
 const SAMPLE_PRESETS = {
   low_extreme: {
     label: "Low extreme",
-    scaled: false,
-    description: "Very weak/abnormal readings: pressures near zero, motor off, low temperature, and warning signals active. This should look unhealthy to the models.",
-    window: [
-      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.0, 0.1, 0.0, 0.0, 0.1, 24.8, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.1, 0.2, 0.0, 0.0, 0.2, 24.5, 0.1, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.1, 0.1, 0.0, 0.0, 0.1, 24.2, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.0, 0.1, 0.0, 0.0, 0.1, 24.0, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.0, 0.1, 0.0, 0.0, 0.1, 23.8, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.1, 0.2, 0.0, 0.0, 0.2, 23.7, 0.1, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.0, 0.1, 0.0, 0.0, 0.1, 23.5, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.0, 0.1, 0.0, 0.0, 0.1, 23.4, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.1, 0.1, 0.0, 0.0, 0.1, 23.2, 0.1, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.0, 0.1, 0.0, 0.0, 0.1, 23.0, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
-      [0.0, 0.1, 0.0, 0.0, 0.1, 22.9, 0.0, 0, 0, 0, 0, 1, 1, 1, 0]
-    ]
+    scaled: true,
+    description: "Very abnormal/extreme low-side pattern (scaled demo). Expect a strong anomaly signal.",
+    window: Array.from({ length: 12 }, () => [-3, -3, -3, -3, -3, -3, -3, 0, 0, 0, 0, 1, 1, 0, 0])
   },
   low: {
     label: "Low",
-    scaled: false,
-    description: "Low-load / mostly idle compressor. Pressures are low but stable, motor current is near off, and temperature is mild.",
-    window: [
-      [2.0, 2.5, 0.2, 0.0, 2.4, 45.0, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.1, 2.6, 0.2, 0.0, 2.5, 45.2, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.2, 2.7, 0.2, 0.0, 2.6, 45.4, 0.3, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.1, 2.6, 0.2, 0.0, 2.5, 45.5, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.0, 2.5, 0.2, 0.0, 2.4, 45.6, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.0, 2.4, 0.2, 0.0, 2.3, 45.7, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.1, 2.5, 0.2, 0.0, 2.4, 45.8, 0.3, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.2, 2.6, 0.2, 0.0, 2.5, 45.9, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.1, 2.5, 0.2, 0.0, 2.4, 46.0, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.0, 2.4, 0.2, 0.0, 2.3, 46.0, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.1, 2.5, 0.2, 0.0, 2.4, 46.1, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
-      [2.1, 2.5, 0.2, 0.0, 2.4, 46.2, 0.2, 1, 0, 1, 0, 0, 1, 1, 0]
-    ]
+    scaled: true,
+    description: "Low/idle-like pattern (scaled demo). Usually looks abnormal compared to normal training behavior.",
+    window: Array.from({ length: 12 }, () => [-1, -1, -0.8, -0.8, -1, -0.8, -1, 1, 0, 1, 0, 0, 1, 1, 0])
   },
   neutral: {
     label: "Neutral",
-    scaled: false,
-    description: "Normal-looking compressor operation. Pressures are stable, motor current is in a normal range, and no warning signals are active.",
-    window: [
-      [7.2, 8.1, 8.0, 0.2, 8.0, 62.0, 3.8, 1, 0, 1, 0, 0, 1, 1, 1],
-      [7.4, 8.2, 8.1, 0.2, 8.1, 62.5, 4.1, 1, 0, 1, 0, 0, 1, 1, 1],
-      [7.6, 8.3, 8.2, 0.1, 8.2, 63.0, 6.8, 0, 1, 1, 1, 0, 1, 1, 1],
-      [7.8, 8.4, 8.3, 0.1, 8.3, 63.6, 7.1, 0, 1, 1, 1, 0, 1, 1, 1],
-      [7.7, 8.3, 8.2, 0.1, 8.2, 64.0, 6.9, 0, 1, 1, 1, 0, 1, 1, 1],
-      [7.5, 8.2, 8.1, 0.2, 8.1, 63.4, 4.0, 1, 0, 1, 0, 0, 1, 1, 1],
-      [7.3, 8.1, 8.0, 0.2, 8.0, 62.8, 3.9, 1, 0, 1, 0, 0, 1, 1, 1],
-      [7.5, 8.2, 8.1, 0.1, 8.1, 63.2, 6.7, 0, 1, 0, 1, 0, 1, 1, 1],
-      [7.7, 8.3, 8.2, 0.1, 8.2, 63.8, 7.0, 0, 1, 0, 1, 0, 1, 1, 1],
-      [7.6, 8.2, 8.1, 0.1, 8.1, 64.1, 6.8, 0, 1, 0, 1, 0, 1, 1, 1],
-      [7.4, 8.1, 8.0, 0.2, 8.0, 63.5, 4.2, 1, 0, 0, 0, 0, 1, 1, 1],
-      [7.3, 8.1, 8.0, 0.2, 8.0, 63.0, 3.9, 1, 0, 0, 0, 0, 1, 1, 1]
-    ]
+    scaled: true,
+    description: "Balanced/normal-like pattern (scaled demo). Expected to be closest to normal.",
+    window: Array.from({ length: 12 }, () => [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1])
   },
   max: {
     label: "Max",
-    scaled: false,
-    description: "High-load operation. Pressures and motor current are high but still plausible; temperature is elevated. This may look closer to stressed operation.",
-    window: [
-      [8.8, 9.2, 9.0, 0.1, 9.1, 78.0, 7.2, 0, 1, 0, 1, 0, 1, 1, 1],
-      [9.0, 9.3, 9.1, 0.1, 9.2, 79.0, 7.5, 0, 1, 0, 1, 0, 1, 1, 1],
-      [9.1, 9.4, 9.2, 0.1, 9.3, 80.0, 7.8, 0, 1, 1, 1, 0, 1, 1, 1],
-      [9.2, 9.5, 9.3, 0.1, 9.4, 81.0, 8.0, 0, 1, 1, 1, 0, 1, 1, 1],
-      [9.1, 9.4, 9.2, 0.1, 9.3, 81.5, 7.9, 0, 1, 1, 1, 0, 1, 1, 1],
-      [9.0, 9.3, 9.1, 0.1, 9.2, 82.0, 7.6, 0, 1, 1, 1, 0, 1, 1, 1],
-      [9.1, 9.4, 9.2, 0.1, 9.3, 82.5, 7.8, 0, 1, 0, 1, 0, 1, 1, 1],
-      [9.2, 9.5, 9.3, 0.1, 9.4, 83.0, 8.1, 0, 1, 0, 1, 0, 1, 1, 1],
-      [9.3, 9.6, 9.4, 0.1, 9.5, 83.5, 8.2, 0, 1, 0, 1, 0, 1, 1, 1],
-      [9.2, 9.5, 9.3, 0.1, 9.4, 84.0, 8.0, 0, 1, 0, 1, 0, 1, 1, 1],
-      [9.1, 9.4, 9.2, 0.1, 9.3, 84.2, 7.8, 0, 1, 0, 1, 0, 1, 1, 1],
-      [9.0, 9.3, 9.1, 0.1, 9.2, 84.5, 7.7, 0, 1, 0, 1, 0, 1, 1, 1]
-    ]
+    scaled: true,
+    description: "High-load/stressed pattern (scaled demo). Expect anomaly score to increase vs neutral.",
+    window: Array.from({ length: 12 }, () => [1.2, 1.2, 1.0, 0.8, 1.2, 1.0, 1.2, 0, 1, 1, 1, 0, 1, 1, 1])
   },
   max_extreme: {
     label: "Max extreme",
     scaled: false,
-    description: "Stress/warning example: very high temperature and motor current, unstable pressure, low-pressure and oil warnings active. This is intended to trigger warning/anomaly behavior.",
+    description: "Stress/warning example: very low pressure, overheating trend, low-pressure/oil warnings and abnormal valve states. Intended to trigger both anomaly and failure-warning models.",
     window: [
-      [9.8, 10.2, 9.5, 0.0, 9.8, 95.0, 8.8, 0, 1, 1, 1, 1, 1, 0, 0],
-      [9.5, 9.8, 9.0, 0.0, 9.2, 97.0, 9.1, 0, 1, 1, 1, 1, 1, 0, 0],
-      [9.0, 9.2, 8.5, 0.0, 8.8, 99.0, 9.4, 0, 1, 1, 1, 1, 1, 0, 0],
-      [8.5, 8.8, 8.0, 0.0, 8.2, 101.0, 9.6, 0, 1, 0, 1, 1, 1, 0, 0],
-      [8.0, 8.2, 7.5, 0.0, 7.6, 103.0, 9.8, 0, 1, 0, 1, 1, 1, 0, 0],
-      [7.5, 7.8, 7.0, 0.0, 7.0, 105.0, 10.0, 0, 1, 0, 1, 1, 1, 0, 0],
-      [7.0, 7.2, 6.5, 0.0, 6.5, 107.0, 10.2, 0, 1, 0, 1, 1, 1, 0, 0],
-      [6.5, 6.8, 6.0, 0.0, 6.0, 109.0, 10.4, 0, 1, 0, 1, 1, 1, 0, 0],
-      [6.2, 6.5, 5.5, 0.0, 5.8, 110.0, 10.5, 0, 1, 0, 1, 1, 1, 0, 0],
-      [6.0, 6.2, 5.2, 0.0, 5.5, 111.0, 10.6, 0, 1, 0, 1, 1, 1, 0, 0],
-      [5.8, 6.0, 5.0, 0.0, 5.2, 112.0, 10.7, 0, 1, 0, 1, 1, 1, 0, 0],
-      [5.5, 5.8, 4.8, 0.0, 5.0, 113.0, 10.8, 0, 1, 0, 1, 1, 1, 0, 0]
+      [0.0, 0.1, 0.0, 0.0, 0.1, 15.0, 0.0, 1, 0, 0, 0, 1, 1, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 18.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 20.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 22.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 24.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 1, 0, 0, 0, 1, 0, 0, 0]
     ]
   }
 };
@@ -138,9 +86,9 @@ const elements = {
   drift: byId("driftStatus"), driftRows: byId("driftRows"), threshold: byId("threshold"),
   error: byId("errorBox"), empty: byId("resultEmpty"), content: byId("resultContent"), decision: byId("decisionLabel"),
   decisionIcon: byId("decisionIcon"), decisionWrap: document.querySelector(".decision"), score: byId("score"),
-  resultThreshold: byId("resultThreshold"), scoreBar: byId("scoreBar"), thresholdMarker: byId("thresholdMarker"),
+  resultThreshold: byId("resultThreshold"), scoreBar: byId("scoreBar"), thresholdMarker: byId("thresholdMarker"), scoreScaleLabel: byId("scoreScaleLabel"),
   requestId: byId("requestId"), latency: byId("latency"), failureDecision: byId("failureDecision"),
-  failureLabel: byId("failureLabel"), failureProbability: byId("failureProbability"), failureThreshold: byId("failureThreshold"),
+  failureLabel: byId("failureLabel"), failureProbability: byId("failureProbability"), failureThreshold: byId("failureThreshold"), riskBar: byId("riskBar"), riskMarker: byId("riskMarker"), riskScaleLabel: byId("riskScaleLabel"),
   failureRequestId: byId("failureRequestId"),
   inputHead: byId("inputHead"), inputBody: byId("inputBody"), scaledInput: byId("scaledInput"),
   loadSample: byId("loadSample"), clearRows: byId("clearRows"), jsonInput: byId("jsonInput"), applyJson: byId("applyJson"),
@@ -476,14 +424,23 @@ elements.predict.addEventListener("click", async () => {
     if (!failureResponse.ok) throw new Error(failureResult.detail || `Failure API returned ${failureResponse.status}`);
 
     const prediction = result.predictions[0]; const failure = failureResult.predictions[0];
-    const elapsed = performance.now() - started; const scale = Math.max(prediction.score, prediction.threshold) * 1.25;
+    const elapsed = performance.now() - started;
+    const scoreScale = prediction.anomaly
+      ? Math.max(prediction.score * 1.15, prediction.threshold * 1.6, 0.1)
+      : Math.max(prediction.threshold * 1.6, prediction.score * 1.25, 0.1);
+    const riskScale = Math.max(failure.threshold * 1.3, failure.probability * 1.2, 0.2, 1);
     elements.empty.hidden = true; elements.content.hidden = false; elements.decision.textContent = prediction.label;
     elements.decisionIcon.textContent = prediction.anomaly ? "!" : "OK"; elements.decisionWrap.classList.toggle("normal", !prediction.anomaly);
     elements.score.textContent = number(prediction.score, 6); elements.resultThreshold.textContent = number(prediction.threshold, 6);
-    elements.scoreBar.style.width = `${Math.min((prediction.score / scale) * 100, 100)}%`;
-    elements.thresholdMarker.style.left = `${Math.min((prediction.threshold / scale) * 100, 100)}%`;
+    elements.scoreBar.style.width = `${Math.min((prediction.score / scoreScale) * 100, 100)}%`;
+    elements.thresholdMarker.style.left = `${Math.min((prediction.threshold / scoreScale) * 100, 100)}%`;
+    elements.scoreScaleLabel.textContent = `scale 0 to ${number(scoreScale, 3)} (marker = threshold)`;
     elements.failureLabel.textContent = String(failure.label).replaceAll("_", " ");
-    elements.failureProbability.textContent = number(failure.probability, 6); elements.failureThreshold.textContent = number(failure.threshold, 6);
+    elements.failureProbability.textContent = `${number(failure.probability * 100, 2)}%`;
+    elements.failureThreshold.textContent = `${number(failure.threshold * 100, 2)}%`;
+    elements.riskBar.style.width = `${Math.min((failure.probability / riskScale) * 100, 100)}%`;
+    elements.riskMarker.style.left = `${Math.min((failure.threshold / riskScale) * 100, 100)}%`;
+    elements.riskScaleLabel.textContent = `scale 0 to ${number(riskScale * 100, 1)}% (marker = threshold)`;
     elements.failureDecision.classList.toggle("warning", failure.failure_warning);
     elements.requestId.textContent = `anomaly request ${result.request_id} | drift ${result.drift.status}`;
     elements.failureRequestId.textContent = `failure request ${failureResult.request_id} | max row probability`;
