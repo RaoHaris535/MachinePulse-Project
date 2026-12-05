@@ -87,3 +87,10 @@ code{font-family:'DM Mono',monospace;color:#cfeadf}
 .url-row{min-width:0}
 .url-row input{min-width:0}
 main.shell, .workspace, .panel{max-width:100%}
+
+
+/* sample preset picker */
+.sample-picker{display:flex;flex-direction:column;gap:6px;min-width:260px;max-width:100%}
+.sample-picker span{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.sample-picker select{background:#08120f;border:1px solid var(--line);border-radius:9px;padding:10px 12px;color:var(--text);font-size:12px;max-width:100%}
+.input-tools{align-items:end}

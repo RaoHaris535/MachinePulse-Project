@@ -32,6 +32,104 @@ const DEMO_WINDOW = [
   [-0.5218, 0.4301, 0.612, -0.2032, 0.4297, 0.8772, 0.0666, 1, 0, 1, 1, 0, 1, 1, 1]
 ];
 
+const SAMPLE_PRESETS = {
+  low_extreme: {
+    label: "Low extreme",
+    scaled: false,
+    description: "Very weak/abnormal readings: pressures near zero, motor off, low temperature, and warning signals active. This should look unhealthy to the models.",
+    window: [
+      [0.0, 0.1, 0.0, 0.0, 0.1, 25.0, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 24.8, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.1, 0.2, 0.0, 0.0, 0.2, 24.5, 0.1, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.1, 0.1, 0.0, 0.0, 0.1, 24.2, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 24.0, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 23.8, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.1, 0.2, 0.0, 0.0, 0.2, 23.7, 0.1, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 23.5, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 23.4, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.1, 0.1, 0.0, 0.0, 0.1, 23.2, 0.1, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 23.0, 0.0, 0, 0, 0, 0, 1, 1, 1, 0],
+      [0.0, 0.1, 0.0, 0.0, 0.1, 22.9, 0.0, 0, 0, 0, 0, 1, 1, 1, 0]
+    ]
+  },
+  low: {
+    label: "Low",
+    scaled: false,
+    description: "Low-load / mostly idle compressor. Pressures are low but stable, motor current is near off, and temperature is mild.",
+    window: [
+      [2.0, 2.5, 0.2, 0.0, 2.4, 45.0, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.1, 2.6, 0.2, 0.0, 2.5, 45.2, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.2, 2.7, 0.2, 0.0, 2.6, 45.4, 0.3, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.1, 2.6, 0.2, 0.0, 2.5, 45.5, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.0, 2.5, 0.2, 0.0, 2.4, 45.6, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.0, 2.4, 0.2, 0.0, 2.3, 45.7, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.1, 2.5, 0.2, 0.0, 2.4, 45.8, 0.3, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.2, 2.6, 0.2, 0.0, 2.5, 45.9, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.1, 2.5, 0.2, 0.0, 2.4, 46.0, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.0, 2.4, 0.2, 0.0, 2.3, 46.0, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.1, 2.5, 0.2, 0.0, 2.4, 46.1, 0.2, 1, 0, 1, 0, 0, 1, 1, 0],
+      [2.1, 2.5, 0.2, 0.0, 2.4, 46.2, 0.2, 1, 0, 1, 0, 0, 1, 1, 0]
+    ]
+  },
+  neutral: {
+    label: "Neutral",
+    scaled: false,
+    description: "Normal-looking compressor operation. Pressures are stable, motor current is in a normal range, and no warning signals are active.",
+    window: [
+      [7.2, 8.1, 8.0, 0.2, 8.0, 62.0, 3.8, 1, 0, 1, 0, 0, 1, 1, 1],
+      [7.4, 8.2, 8.1, 0.2, 8.1, 62.5, 4.1, 1, 0, 1, 0, 0, 1, 1, 1],
+      [7.6, 8.3, 8.2, 0.1, 8.2, 63.0, 6.8, 0, 1, 1, 1, 0, 1, 1, 1],
+      [7.8, 8.4, 8.3, 0.1, 8.3, 63.6, 7.1, 0, 1, 1, 1, 0, 1, 1, 1],
+      [7.7, 8.3, 8.2, 0.1, 8.2, 64.0, 6.9, 0, 1, 1, 1, 0, 1, 1, 1],
+      [7.5, 8.2, 8.1, 0.2, 8.1, 63.4, 4.0, 1, 0, 1, 0, 0, 1, 1, 1],
+      [7.3, 8.1, 8.0, 0.2, 8.0, 62.8, 3.9, 1, 0, 1, 0, 0, 1, 1, 1],
+      [7.5, 8.2, 8.1, 0.1, 8.1, 63.2, 6.7, 0, 1, 0, 1, 0, 1, 1, 1],
+      [7.7, 8.3, 8.2, 0.1, 8.2, 63.8, 7.0, 0, 1, 0, 1, 0, 1, 1, 1],
+      [7.6, 8.2, 8.1, 0.1, 8.1, 64.1, 6.8, 0, 1, 0, 1, 0, 1, 1, 1],
+      [7.4, 8.1, 8.0, 0.2, 8.0, 63.5, 4.2, 1, 0, 0, 0, 0, 1, 1, 1],
+      [7.3, 8.1, 8.0, 0.2, 8.0, 63.0, 3.9, 1, 0, 0, 0, 0, 1, 1, 1]
+    ]
+  },
+  max: {
+    label: "Max",
+    scaled: false,
+    description: "High-load operation. Pressures and motor current are high but still plausible; temperature is elevated. This may look closer to stressed operation.",
+    window: [
+      [8.8, 9.2, 9.0, 0.1, 9.1, 78.0, 7.2, 0, 1, 0, 1, 0, 1, 1, 1],
+      [9.0, 9.3, 9.1, 0.1, 9.2, 79.0, 7.5, 0, 1, 0, 1, 0, 1, 1, 1],
+      [9.1, 9.4, 9.2, 0.1, 9.3, 80.0, 7.8, 0, 1, 1, 1, 0, 1, 1, 1],
+      [9.2, 9.5, 9.3, 0.1, 9.4, 81.0, 8.0, 0, 1, 1, 1, 0, 1, 1, 1],
+      [9.1, 9.4, 9.2, 0.1, 9.3, 81.5, 7.9, 0, 1, 1, 1, 0, 1, 1, 1],
+      [9.0, 9.3, 9.1, 0.1, 9.2, 82.0, 7.6, 0, 1, 1, 1, 0, 1, 1, 1],
+      [9.1, 9.4, 9.2, 0.1, 9.3, 82.5, 7.8, 0, 1, 0, 1, 0, 1, 1, 1],
+      [9.2, 9.5, 9.3, 0.1, 9.4, 83.0, 8.1, 0, 1, 0, 1, 0, 1, 1, 1],
+      [9.3, 9.6, 9.4, 0.1, 9.5, 83.5, 8.2, 0, 1, 0, 1, 0, 1, 1, 1],
+      [9.2, 9.5, 9.3, 0.1, 9.4, 84.0, 8.0, 0, 1, 0, 1, 0, 1, 1, 1],
+      [9.1, 9.4, 9.2, 0.1, 9.3, 84.2, 7.8, 0, 1, 0, 1, 0, 1, 1, 1],
+      [9.0, 9.3, 9.1, 0.1, 9.2, 84.5, 7.7, 0, 1, 0, 1, 0, 1, 1, 1]
+    ]
+  },
+  max_extreme: {
+    label: "Max extreme",
+    scaled: false,
+    description: "Stress/warning example: very high temperature and motor current, unstable pressure, low-pressure and oil warnings active. This is intended to trigger warning/anomaly behavior.",
+    window: [
+      [9.8, 10.2, 9.5, 0.0, 9.8, 95.0, 8.8, 0, 1, 1, 1, 1, 1, 0, 0],
+      [9.5, 9.8, 9.0, 0.0, 9.2, 97.0, 9.1, 0, 1, 1, 1, 1, 1, 0, 0],
+      [9.0, 9.2, 8.5, 0.0, 8.8, 99.0, 9.4, 0, 1, 1, 1, 1, 1, 0, 0],
+      [8.5, 8.8, 8.0, 0.0, 8.2, 101.0, 9.6, 0, 1, 0, 1, 1, 1, 0, 0],
+      [8.0, 8.2, 7.5, 0.0, 7.6, 103.0, 9.8, 0, 1, 0, 1, 1, 1, 0, 0],
+      [7.5, 7.8, 7.0, 0.0, 7.0, 105.0, 10.0, 0, 1, 0, 1, 1, 1, 0, 0],
+      [7.0, 7.2, 6.5, 0.0, 6.5, 107.0, 10.2, 0, 1, 0, 1, 1, 1, 0, 0],
+      [6.5, 6.8, 6.0, 0.0, 6.0, 109.0, 10.4, 0, 1, 0, 1, 1, 1, 0, 0],
+      [6.2, 6.5, 5.5, 0.0, 5.8, 110.0, 10.5, 0, 1, 0, 1, 1, 1, 0, 0],
+      [6.0, 6.2, 5.2, 0.0, 5.5, 111.0, 10.6, 0, 1, 0, 1, 1, 1, 0, 0],
+      [5.8, 6.0, 5.0, 0.0, 5.2, 112.0, 10.7, 0, 1, 0, 1, 1, 1, 0, 0],
+      [5.5, 5.8, 4.8, 0.0, 5.0, 113.0, 10.8, 0, 1, 0, 1, 1, 1, 0, 0]
+    ]
+  }
+};
+
 const byId = (id) => document.getElementById(id);
 const elements = {
   apiUrl: byId("apiUrl"), saveUrl: byId("saveUrl"), predict: byId("predictButton"), docs: byId("docsLink"),
@@ -48,7 +146,8 @@ const elements = {
   loadSample: byId("loadSample"), clearRows: byId("clearRows"), jsonInput: byId("jsonInput"), applyJson: byId("applyJson"),
   tableMode: byId("tableMode"), jsonMode: byId("jsonMode"),
   focusName: byId("focusName"), focusDesc: byId("focusDesc"), focusKind: byId("focusKind"), focusRange: byId("focusRange"), focusEffect: byId("focusEffect"),
-  resultSummary: byId("resultSummary"), summaryTitle: byId("summaryTitle"), summaryText: byId("summaryText"), anomalyNote: byId("anomalyNote"), failureNote: byId("failureNote"), recommendationsList: byId("recommendationsList")
+  resultSummary: byId("resultSummary"), summaryTitle: byId("summaryTitle"), summaryText: byId("summaryText"), anomalyNote: byId("anomalyNote"), failureNote: byId("failureNote"), recommendationsList: byId("recommendationsList"),
+  sampleSelect: byId("sampleSelect"), sampleDesc: byId("sampleDesc")
 };
 
 const normalizeUrl = (value) => value.trim().replace(/\/$/, "");
@@ -327,10 +426,20 @@ elements.saveUrl.addEventListener("click", () => {
   setError(); refreshHealth();
 });
 
-elements.loadSample.addEventListener("click", () => {
-  elements.scaledInput.checked = true;
-  loadWindowToTable(cloneWindow(DEMO_WINDOW));
+function applyPreset(name) {
+  const preset = SAMPLE_PRESETS[name] || SAMPLE_PRESETS.neutral;
+  elements.scaledInput.checked = Boolean(preset.scaled);
+  loadWindowToTable(cloneWindow(preset.window));
+  elements.sampleDesc.textContent = `${preset.label} example: ${preset.description}`;
   setError();
+}
+
+elements.loadSample.addEventListener("click", () => {
+  applyPreset(elements.sampleSelect.value);
+});
+
+elements.sampleSelect.addEventListener("change", () => {
+  applyPreset(elements.sampleSelect.value);
 });
 
 elements.clearRows.addEventListener("click", () => {
@@ -388,9 +497,8 @@ elements.predict.addEventListener("click", async () => {
 });
 
 buildInputTable();
-elements.scaledInput.checked = true;
 showFeatureFocus("TP2");
-syncJsonFromTable();
-drawSampleCharts();
+elements.sampleSelect.value = "neutral";
+applyPreset("neutral");
 refreshHealth();
 setInterval(refreshHealth, 30000);
